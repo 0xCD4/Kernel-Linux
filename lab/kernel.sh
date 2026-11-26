@@ -1,22 +1,29 @@
 #!/usr/bin/env bash
 # Fetch, check and build one Linux release for the lab.
 #
-#   lab/kernel.sh 6.18.65          x86_64_defconfig plus lab/lab.config
-#   lab/kernel.sh 6.18.65 kcsan    the same, plus lab/kcsan.config, in its own build directory
+#   lab/kernel.sh 6.18.65                x86_64_defconfig plus lab/lab.config
+#   lab/kernel.sh 6.18.65 kcsan          the same plus lab/kcsan.config, in its own build directory
+#   lab/kernel.sh 6.18.65 kcsan+screen   several fragments joined with "+"
 #
 # The tarball comes from cdn.kernel.org. Its SHA-256 is compared with the value in kernel.org's
 # sha256sums.asc. The PGP signature on that list is not checked here.
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 
-ver=${1:?usage: lab/kernel.sh <version> [flavor]}
-flavor=${2:-}
+ver=${1:?usage: lab/kernel.sh <version> [flavour]}
+flavour=${2:-}
 major=${ver%%.*}
 url=https://cdn.kernel.org/pub/linux/kernel/v$major.x
 src=$CACHE/src/linux-$ver
 tarball=$CACHE/src/linux-$ver.tar.xz
 sums=$CACHE/src/sha256sums-$major.asc
-out=$(build_dir "$ver" "$flavor")
+out=$(build_dir "$ver" "$flavour")
+
+frags=("$ROOT/lab/lab.config")
+for part in ${flavour//+/ }; do
+	[ -f "$ROOT/lab/$part.config" ] || die "no lab/$part.config"
+	frags+=("$ROOT/lab/$part.config")
+done
 
 mkdir -p "$CACHE/src" "$out"
 
@@ -32,13 +39,11 @@ if [ ! -d "$src" ]; then
 	[ -n "$want" ] || die "linux-$ver.tar.xz is not listed in $url/sha256sums.asc"
 	[ "$want" = "$have" ] || die "SHA-256 of $tarball is $have, kernel.org lists $want"
 	echo "sha256 $have matches kernel.org"
-	tar -C "$CACHE/src" -xf "$tarball"
-fi
-
-frags=("$ROOT/lab/lab.config")
-if [ -n "$flavor" ]; then
-	[ -f "$ROOT/lab/$flavor.config" ] || die "no lab/$flavor.config"
-	frags+=("$ROOT/lab/$flavor.config")
+	# Unpack next to the final place and rename, so that an interrupted run leaves no half tree.
+	rm -rf "$src.part"
+	mkdir "$src.part"
+	tar -C "$src.part" --strip-components=1 -xf "$tarball"
+	mv "$src.part" "$src"
 fi
 
 stamp=$out/.lab-config
@@ -54,7 +59,7 @@ if [ ! -f "$out/.config" ] || [ "$(cat "$stamp" 2>/dev/null)" != "$want_stamp" ]
 	echo "$want_stamp" > "$stamp"
 fi
 
-echo "building linux-$ver${flavor:+ ($flavor)} with $($CC --version | head -n1)"
+echo "building linux-$ver${flavour:+ ($flavour)} with $($CC --version | head -n1)"
 kmake "$src" "$out" -j"$JOBS" bzImage modules > "$out/build.log" 2>&1 || {
 	grep -n 'error' "$out/build.log" | head -n 20 >&2
 	die "kernel build failed, full log in $out/build.log"

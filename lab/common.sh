@@ -25,7 +25,7 @@ kmake() {
 	make -C "$src" O="$out" CC="$CC" ${KMAKE_ARGS:-} "$@"
 }
 
-# build_dir <version> [flavor]
+# build_dir <version> [flavour]
 build_dir() {
 	echo "$CACHE/build/$1${2:+-$2}"
 }
