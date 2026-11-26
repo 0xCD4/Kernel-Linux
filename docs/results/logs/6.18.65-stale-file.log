@@ -1,56 +1,56 @@
 KL-START scenario=stale-file kernel=6.18.65
-[    2.543030] lifetime: loading out-of-tree module taints kernel.
+[    2.300598] lifetime: loading out-of-tree module taints kernel.
 KL: ok - 05-lifetime: without .owner an open file does not raise the reference count
 KL: ok - 05-lifetime: rmmod succeeds although another process has the file open
 KL-EXPECT BUG: unable to handle page fault
 KL-EXPECT [last unloaded: lifetime
-[    2.616987] BUG: unable to handle page fault for address: ffffffffc03960d0
-[    2.617518] #PF: supervisor read access in kernel mode
-[    2.617611] #PF: error_code(0x0000) - not-present page
-[    2.617796] PGD 3c430067 P4D 3c431067 PUD 3c433067 PMD 23ab067 PTE 0
-[    2.618315] Oops: Oops: 0000 [#1] SMP NOPTI
-[    2.618945] CPU: 0 UID: 0 PID: 88 Comm: head Tainted: G           O        6.18.65 #1 PREEMPT(voluntary) 
-[    2.619255] Tainted: [O]=OOT_MODULE
-[    2.619445] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
-[    2.619806] RIP: 0010:__x64_sys_ioctl+0x7c/0xe0
-[    2.620397] Code: c4 08 5b 5d 41 5c 41 5d 41 5e c3 cc cc cc cc 4c 89 e1 89 da 44 89 f6 48 89 ef e8 cf f5 ff ff 3d fd fd ff ff 75 d0 48 8b 45 08 <48> 8b 40 50 48 85 c0 74 14 4c 89 e2 89 de 48 89 ef e8 de 1b 96 00
-[    2.620721] RSP: 0018:ff3ccd59c0287ef8 EFLAGS: 00010246
-[    2.620835] RAX: ffffffffc0396080 RBX: 00000000802c542a RCX: 00007fff872ff970
-[    2.620952] RDX: 00000000802c542a RSI: 0000000000000000 RDI: ff2a591682328480
-[    2.621075] RBP: ff2a591682328480 R08: 00000000fffffdfd R09: 00007fff872ff970
-[    2.621248] R10: ff3ccd59c0287ed8 R11: ff2a591681be0eb8 R12: 00007fff872ff970
-[    2.621348] R13: ff2a591682328480 R14: 0000000000000000 R15: 0000000000000000
-[    2.621519] FS:  000000003888e3c0(0000) GS:ff2a591734cd2000(0000) knlGS:0000000000000000
-[    2.621673] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
-[    2.621763] CR2: ffffffffc03960d0 CR3: 000000000238b000 CR4: 0000000000751ef0
-[    2.621962] PKRU: 55555554
-[    2.622084] Call Trace:
-[    2.622840]  <TASK>
-[    2.623088]  do_syscall_64+0xa4/0x300
-[    2.623571]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
-[    2.623968] RIP: 0033:0x506a49
-[    2.624484] Code: 90 f3 0f 1e fa 55 be 2a 54 2c 80 b8 10 00 00 00 48 89 e5 48 83 ec 40 64 48 8b 14 25 28 00 00 00 48 89 55 f8 48 8d 55 c0 0f 05 <48> 85 c0 0f 94 c0 48 8b 55 f8 64 48 2b 14 25 28 00 00 00 75 05 c9
-[    2.624897] RSP: 002b:00007fff872ff970 EFLAGS: 00000202 ORIG_RAX: 0000000000000010
-[    2.625173] RAX: ffffffffffffffda RBX: 0000000000610870 RCX: 0000000000506a49
-[    2.625588] RDX: 00007fff872ff970 RSI: 00000000802c542a RDI: 0000000000000000
-[    2.625742] RBP: 00007fff872ff9b0 R08: 0000000000000000 R09: 0000000000000000
-[    2.625916] R10: 0000000000000000 R11: 0000000000000202 R12: 00000000006134a0
-[    2.625997] R13: 0000000000000000 R14: 0000000000000001 R15: 0000000000000000
-[    2.626163]  </TASK>
-[    2.626460] Modules linked in: [last unloaded: lifetime(O)]
-[    2.626882] CR2: ffffffffc03960d0
-[    2.627524] ---[ end trace 0000000000000000 ]---
-[    2.627783] RIP: 0010:__x64_sys_ioctl+0x7c/0xe0
-[    2.627903] Code: c4 08 5b 5d 41 5c 41 5d 41 5e c3 cc cc cc cc 4c 89 e1 89 da 44 89 f6 48 89 ef e8 cf f5 ff ff 3d fd fd ff ff 75 d0 48 8b 45 08 <48> 8b 40 50 48 85 c0 74 14 4c 89 e2 89 de 48 89 ef e8 de 1b 96 00
-[    2.628368] RSP: 0018:ff3ccd59c0287ef8 EFLAGS: 00010246
-[    2.628514] RAX: ffffffffc0396080 RBX: 00000000802c542a RCX: 00007fff872ff970
-[    2.628655] RDX: 00000000802c542a RSI: 0000000000000000 RDI: ff2a591682328480
-[    2.628862] RBP: ff2a591682328480 R08: 00000000fffffdfd R09: 00007fff872ff970
-[    2.628960] R10: ff3ccd59c0287ed8 R11: ff2a591681be0eb8 R12: 00007fff872ff970
-[    2.629029] R13: ff2a591682328480 R14: 0000000000000000 R15: 0000000000000000
-[    2.629105] FS:  000000003888e3c0(0000) GS:ff2a591734cd2000(0000) knlGS:0000000000000000
-[    2.629409] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
-[    2.629542] CR2: ffffffffc03960d0 CR3: 000000000238b000 CR4: 0000000000751ef0
-[    2.629678] PKRU: 55555554
-[    2.630054] Kernel panic - not syncing: Fatal exception
-[    2.631279] Kernel Offset: 0x6e00000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+[    2.361753] BUG: unable to handle page fault for address: ffffffffc03d40d0
+[    2.362243] #PF: supervisor read access in kernel mode
+[    2.362433] #PF: error_code(0x0000) - not-present page
+[    2.362749] PGD 34c30067 P4D 34c31067 PUD 34c33067 PMD 2724067 PTE 0
+[    2.363586] Oops: Oops: 0000 [#1] SMP NOPTI
+[    2.364541] CPU: 1 UID: 0 PID: 86 Comm: head Tainted: G           O        6.18.65 #1 PREEMPT(voluntary) 
+[    2.364730] Tainted: [O]=OOT_MODULE
+[    2.364774] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+[    2.364974] RIP: 0010:__x64_sys_ioctl+0x7c/0xe0
+[    2.365367] Code: c4 08 5b 5d 41 5c 41 5d 41 5e c3 cc cc cc cc 4c 89 e1 89 da 44 89 f6 48 89 ef e8 cf f5 ff ff 3d fd fd ff ff 75 d0 48 8b 45 08 <48> 8b 40 50 48 85 c0 74 14 4c 89 e2 89 de 48 89 ef e8 de 1b 96 00
+[    2.365596] RSP: 0018:ff47d2580025bef8 EFLAGS: 00010246
+[    2.365666] RAX: ffffffffc03d4080 RBX: 00000000802c542a RCX: 00007ffed5614750
+[    2.365728] RDX: 00000000802c542a RSI: 0000000000000000 RDI: ff2854ebc197c480
+[    2.365833] RBP: ff2854ebc197c480 R08: 00000000fffffdfd R09: 00007ffed5614750
+[    2.365897] R10: ff47d2580025bed8 R11: ff2854ebc1bca578 R12: 00007ffed5614750
+[    2.365956] R13: ff2854ebc197c480 R14: 0000000000000000 R15: 0000000000000000
+[    2.366058] FS:  000000002271a3c0(0000) GS:ff2854ec6fdd2000(0000) knlGS:0000000000000000
+[    2.366129] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.366179] CR2: ffffffffc03d40d0 CR3: 000000000271e000 CR4: 0000000000751ef0
+[    2.366269] PKRU: 55555554
+[    2.366441] Call Trace:
+[    2.367627]  <TASK>
+[    2.368111]  do_syscall_64+0xa4/0x300
+[    2.368477]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[    2.368882] RIP: 0033:0x506a49
+[    2.369162] Code: 90 f3 0f 1e fa 55 be 2a 54 2c 80 b8 10 00 00 00 48 89 e5 48 83 ec 40 64 48 8b 14 25 28 00 00 00 48 89 55 f8 48 8d 55 c0 0f 05 <48> 85 c0 0f 94 c0 48 8b 55 f8 64 48 2b 14 25 28 00 00 00 75 05 c9
+[    2.369324] RSP: 002b:00007ffed5614750 EFLAGS: 00000206 ORIG_RAX: 0000000000000010
+[    2.369577] RAX: ffffffffffffffda RBX: 0000000000610870 RCX: 0000000000506a49
+[    2.369708] RDX: 00007ffed5614750 RSI: 00000000802c542a RDI: 0000000000000000
+[    2.369899] RBP: 00007ffed5614790 R08: 0000000000000000 R09: 0000000000000000
+[    2.369968] R10: 0000000000000000 R11: 0000000000000206 R12: 00000000006134a0
+[    2.370023] R13: 0000000000000000 R14: 0000000000000001 R15: 0000000000000000
+[    2.370123]  </TASK>
+[    2.370197] Modules linked in: [last unloaded: lifetime(O)]
+[    2.370469] CR2: ffffffffc03d40d0
+[    2.370725] ---[ end trace 0000000000000000 ]---
+[    2.370959] RIP: 0010:__x64_sys_ioctl+0x7c/0xe0
+[    2.371090] Code: c4 08 5b 5d 41 5c 41 5d 41 5e c3 cc cc cc cc 4c 89 e1 89 da 44 89 f6 48 89 ef e8 cf f5 ff ff 3d fd fd ff ff 75 d0 48 8b 45 08 <48> 8b 40 50 48 85 c0 74 14 4c 89 e2 89 de 48 89 ef e8 de 1b 96 00
+[    2.371538] RSP: 0018:ff47d2580025bef8 EFLAGS: 00010246
+[    2.371650] RAX: ffffffffc03d4080 RBX: 00000000802c542a RCX: 00007ffed5614750
+[    2.371765] RDX: 00000000802c542a RSI: 0000000000000000 RDI: ff2854ebc197c480
+[    2.371898] RBP: ff2854ebc197c480 R08: 00000000fffffdfd R09: 00007ffed5614750
+[    2.372013] R10: ff47d2580025bed8 R11: ff2854ebc1bca578 R12: 00007ffed5614750
+[    2.372126] R13: ff2854ebc197c480 R14: 0000000000000000 R15: 0000000000000000
+[    2.372241] FS:  000000002271a3c0(0000) GS:ff2854ec6fdd2000(0000) knlGS:0000000000000000
+[    2.372377] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.372536] CR2: ffffffffc03d40d0 CR3: 000000000271e000 CR4: 0000000000751ef0
+[    2.372663] PKRU: 55555554
+[    2.373026] Kernel panic - not syncing: Fatal exception
+[    2.374499] Kernel Offset: 0xbe00000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)

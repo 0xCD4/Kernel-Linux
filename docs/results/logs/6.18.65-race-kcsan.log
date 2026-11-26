@@ -1,74 +1,112 @@
 KL-START scenario=race kernel=6.18.65
-[   14.825003] race: loading out-of-tree module taints kernel.
+[   14.176294] race: loading out-of-tree module taints kernel.
 KL-EXPECT BUG: KCSAN: data-race in race_write
-[   14.871523] ==================================================================
-[   14.872034] BUG: KCSAN: data-race in race_write [race] / race_write [race]
-[   14.872249] 
-[   14.872392] write to 0xffffffffc028a0c8 of 8 bytes by task 86 on cpu 0:
-[   14.872768]  race_write+0x4a/0xb0 [race]
-[   14.873018]  vfs_write+0x11f/0x760
-[   14.873144]  ksys_write+0xa4/0x130
-[   14.873256]  __x64_sys_write+0x3c/0x50
-[   14.873385]  x64_sys_call+0x79/0x1c20
-[   14.873507]  do_syscall_64+0xa6/0x2b0
-[   14.873985]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
-[   14.874376] 
-[   14.874618] read to 0xffffffffc028a0c8 of 8 bytes by task 85 on cpu 1:
-[   14.874790]  race_write+0x33/0xb0 [race]
-[   14.874937]  vfs_write+0x11f/0x760
-[   14.875051]  ksys_write+0xa4/0x130
-[   14.875175]  __x64_sys_write+0x3c/0x50
-[   14.875293]  x64_sys_call+0x79/0x1c20
-[   14.875421]  do_syscall_64+0xa6/0x2b0
-[   14.875554]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
-[   14.875723] 
-[   14.875799] Reported by Kernel Concurrency Sanitizer on:
-[   14.876544] CPU: 1 UID: 0 PID: 85 Comm: dd Tainted: G           O        6.18.65 #1 PREEMPT(voluntary) 
-[   14.876891] Tainted: [O]=OOT_MODULE
-[   14.877015] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
-[   14.877279] ==================================================================
-    without the mutex: counted 1679051 of 2097152, 418101 additions lost
+[   14.231049] ==================================================================
+[   14.233000] BUG: KCSAN: data-race in race_write [race] / race_write [race]
+[   14.233299] 
+[   14.233578] write to 0xffffffffc016d0c8 of 8 bytes by task 86 on cpu 1:
+[   14.234208]  race_write+0x4a/0xb0 [race]
+[   14.234641]  vfs_write+0x11f/0x760
+[   14.234945]  ksys_write+0xa4/0x130
+[   14.235278]  __x64_sys_write+0x3c/0x50
+[   14.235560]  x64_sys_call+0x79/0x1c20
+[   14.235738]  do_syscall_64+0xa6/0x2b0
+[   14.235893]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   14.236091] 
+[   14.236238] read to 0xffffffffc016d0c8 of 8 bytes by task 87 on cpu 0:
+[   14.236461]  race_write+0x33/0xb0 [race]
+[   14.236643]  vfs_write+0x11f/0x760
+[   14.236818]  ksys_write+0xa4/0x130
+[   14.236952]  __x64_sys_write+0x3c/0x50
+[   14.237271]  x64_sys_call+0x79/0x1c20
+[   14.237656]  do_syscall_64+0xa6/0x2b0
+[   14.237951]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   14.238158] 
+[   14.238244] Reported by Kernel Concurrency Sanitizer on:
+[   14.239053] CPU: 0 UID: 0 PID: 87 Comm: dd Tainted: G           O        6.18.65 #1 PREEMPT(voluntary) 
+[   14.240219] Tainted: [O]=OOT_MODULE
+[   14.240356] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+[   14.240753] ==================================================================
+[   14.314042] ==================================================================
+[   14.314437] BUG: KCSAN: data-race in race_write+0x33/0xb0 [race]
+[   14.314629] 
+[   14.314753] race at unknown origin, with read to 0xffffffffc016d0c8 of 8 bytes by task 86 on cpu 1:
+[   14.314970]  race_write+0x33/0xb0 [race]
+[   14.315118]  vfs_write+0x11f/0x760
+[   14.315232]  ksys_write+0xa4/0x130
+[   14.315341]  __x64_sys_write+0x3c/0x50
+[   14.315533]  x64_sys_call+0x79/0x1c20
+[   14.315676]  do_syscall_64+0xa6/0x2b0
+[   14.315859]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   14.316048] 
+[   14.316130] value changed: 0x000000000008722f -> 0x000000000008718d
+[   14.316260] 
+[   14.316324] Reported by Kernel Concurrency Sanitizer on:
+[   14.316495] CPU: 1 UID: 0 PID: 86 Comm: dd Tainted: G           O        6.18.65 #1 PREEMPT(voluntary) 
+[   14.316728] Tainted: [O]=OOT_MODULE
+[   14.316874] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+[   14.317087] ==================================================================
+    without the mutex: counted 1677783 of 2097152, 419369 additions lost
 KL: ok - 06-race: without the mutex some additions are lost
 KL-DMESG-BEGIN
-[   14.303703] Run /init as init process
-[   14.303880]   with arguments:
-[   14.303934]     /init
-[   14.303979]   with environment:
-[   14.304024]     HOME=/
-[   14.304062]     TERM=linux
-[   14.497219] mount (73) used greatest stack depth: 13384 bytes left
-[   14.647414] cat (77) used greatest stack depth: 13160 bytes left
-[   14.825003] race: loading out-of-tree module taints kernel.
-[   14.840745] race: loaded, locked=0
-[   14.846379] insmod (84) used greatest stack depth: 13016 bytes left
-[   14.871523] ==================================================================
-[   14.872034] BUG: KCSAN: data-race in race_write [race] / race_write [race]
-[   14.872249] 
-[   14.872392] write to 0xffffffffc028a0c8 of 8 bytes by task 86 on cpu 0:
-[   14.872768]  race_write+0x4a/0xb0 [race]
-[   14.873018]  vfs_write+0x11f/0x760
-[   14.873144]  ksys_write+0xa4/0x130
-[   14.873256]  __x64_sys_write+0x3c/0x50
-[   14.873385]  x64_sys_call+0x79/0x1c20
-[   14.873507]  do_syscall_64+0xa6/0x2b0
-[   14.873985]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
-[   14.874376] 
-[   14.874618] read to 0xffffffffc028a0c8 of 8 bytes by task 85 on cpu 1:
-[   14.874790]  race_write+0x33/0xb0 [race]
-[   14.874937]  vfs_write+0x11f/0x760
-[   14.875051]  ksys_write+0xa4/0x130
-[   14.875175]  __x64_sys_write+0x3c/0x50
-[   14.875293]  x64_sys_call+0x79/0x1c20
-[   14.875421]  do_syscall_64+0xa6/0x2b0
-[   14.875554]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
-[   14.875723] 
-[   14.875799] Reported by Kernel Concurrency Sanitizer on:
-[   14.876544] CPU: 1 UID: 0 PID: 85 Comm: dd Tainted: G           O        6.18.65 #1 PREEMPT(voluntary) 
-[   14.876891] Tainted: [O]=OOT_MODULE
-[   14.877015] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
-[   14.877279] ==================================================================
-[   15.122909] dd (86) used greatest stack depth: 12424 bytes left
-[   15.187163] race: unloaded, counter=1679051
+[   13.660164] Run /init as init process
+[   13.660423]   with arguments:
+[   13.660505]     /init
+[   13.660582]   with environment:
+[   13.660649]     HOME=/
+[   13.660691]     TERM=linux
+[   13.848414] mount (74) used greatest stack depth: 13384 bytes left
+[   14.051409] tr (81) used greatest stack depth: 13160 bytes left
+[   14.176294] race: loading out-of-tree module taints kernel.
+[   14.195594] race: loaded, locked=0
+[   14.206076] insmod (85) used greatest stack depth: 13016 bytes left
+[   14.231049] ==================================================================
+[   14.233000] BUG: KCSAN: data-race in race_write [race] / race_write [race]
+[   14.233299] 
+[   14.233578] write to 0xffffffffc016d0c8 of 8 bytes by task 86 on cpu 1:
+[   14.234208]  race_write+0x4a/0xb0 [race]
+[   14.234641]  vfs_write+0x11f/0x760
+[   14.234945]  ksys_write+0xa4/0x130
+[   14.235278]  __x64_sys_write+0x3c/0x50
+[   14.235560]  x64_sys_call+0x79/0x1c20
+[   14.235738]  do_syscall_64+0xa6/0x2b0
+[   14.235893]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   14.236091] 
+[   14.236238] read to 0xffffffffc016d0c8 of 8 bytes by task 87 on cpu 0:
+[   14.236461]  race_write+0x33/0xb0 [race]
+[   14.236643]  vfs_write+0x11f/0x760
+[   14.236818]  ksys_write+0xa4/0x130
+[   14.236952]  __x64_sys_write+0x3c/0x50
+[   14.237271]  x64_sys_call+0x79/0x1c20
+[   14.237656]  do_syscall_64+0xa6/0x2b0
+[   14.237951]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   14.238158] 
+[   14.238244] Reported by Kernel Concurrency Sanitizer on:
+[   14.239053] CPU: 0 UID: 0 PID: 87 Comm: dd Tainted: G           O        6.18.65 #1 PREEMPT(voluntary) 
+[   14.240219] Tainted: [O]=OOT_MODULE
+[   14.240356] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+[   14.240753] ==================================================================
+[   14.314042] ==================================================================
+[   14.314437] BUG: KCSAN: data-race in race_write+0x33/0xb0 [race]
+[   14.314629] 
+[   14.314753] race at unknown origin, with read to 0xffffffffc016d0c8 of 8 bytes by task 86 on cpu 1:
+[   14.314970]  race_write+0x33/0xb0 [race]
+[   14.315118]  vfs_write+0x11f/0x760
+[   14.315232]  ksys_write+0xa4/0x130
+[   14.315341]  __x64_sys_write+0x3c/0x50
+[   14.315533]  x64_sys_call+0x79/0x1c20
+[   14.315676]  do_syscall_64+0xa6/0x2b0
+[   14.315859]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   14.316048] 
+[   14.316130] value changed: 0x000000000008722f -> 0x000000000008718d
+[   14.316260] 
+[   14.316324] Reported by Kernel Concurrency Sanitizer on:
+[   14.316495] CPU: 1 UID: 0 PID: 86 Comm: dd Tainted: G           O        6.18.65 #1 PREEMPT(voluntary) 
+[   14.316728] Tainted: [O]=OOT_MODULE
+[   14.316874] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+[   14.317087] ==================================================================
+[   14.482713] dd (86) used greatest stack depth: 12304 bytes left
+[   14.548131] race: unloaded, counter=1677783
 KL-DMESG-END
 KL-DONE
-[   15.354633] reboot: Power down
+[   14.710367] reboot: Power down

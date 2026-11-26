@@ -1,0 +1,46 @@
+linux-6.18.65, QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3), accel=tcg
+
+one boot with nokaslr
+KL-DATA text=ffffffff81000000 module=ffffffffc0000000 direct_map=ff11000000000000 vmalloc=ffa0000000000000 vmemmap=ffd4000000000000
+
+32 boots with KASLR
+KL-DATA text=ffffffff86200000 module=ffffffffc0400000 direct_map=ff2351f280000000 vmalloc=ff62d13100000000 vmemmap=ffd227de40000000
+KL-DATA text=ffffffffa6a00000 module=ffffffffc0400000 direct_map=ff3de33880000000 vmalloc=ff50fa0a80000000 vmemmap=ffac9ab580000000
+KL-DATA text=ffffffffb5400000 module=ffffffffc0400000 direct_map=ff4f579a40000000 vmalloc=ff7bba0580000000 vmemmap=ffcdee8380000000
+KL-DATA text=ffffffffae800000 module=ffffffffc0200000 direct_map=ff1d714240000000 vmalloc=ff578b0d80000000 vmemmap=ffaff71c80000000
+KL-DATA text=ffffffff96400000 module=ffffffffc0400000 direct_map=ff20da7580000000 vmalloc=ff28332f40000000 vmemmap=ff997522c0000000
+KL-DATA text=ffffffffb9200000 module=ffffffffc0400000 direct_map=ff404a4cc0000000 vmalloc=ff83806400000000 vmemmap=fff0924a80000000
+KL-DATA text=ffffffffa2400000 module=ffffffffc0400000 direct_map=ff478d5540000000 vmalloc=ff59ae1d00000000 vmemmap=ffa117d100000000
+KL-DATA text=ffffffff95e00000 module=ffffffffc0400000 direct_map=ff2f6923c0000000 vmalloc=ff7c5b8d80000000 vmemmap=ffd0cc40c0000000
+KL-DATA text=ffffffff84200000 module=ffffffffc0200000 direct_map=ff284ec200000000 vmalloc=ff64d707c0000000 vmemmap=ffb426d500000000
+KL-DATA text=ffffffffa6600000 module=ffffffffc0400000 direct_map=ff3b488e40000000 vmalloc=ff4ca3e7c0000000 vmemmap=ff8678ec80000000
+KL-DATA text=ffffffff8c800000 module=ffffffffc0400000 direct_map=ff3d6c2b80000000 vmalloc=ff47bcecc0000000 vmemmap=ffa415a580000000
+KL-DATA text=ffffffffa1e00000 module=ffffffffc0200000 direct_map=ff2aeda840000000 vmalloc=ff72ae3bc0000000 vmemmap=ffd7770ec0000000
+KL-DATA text=ffffffff9d600000 module=ffffffffc0400000 direct_map=ff1f720300000000 vmalloc=ff72e8d680000000 vmemmap=fff0ed5040000000
+KL-DATA text=ffffffffa6e00000 module=ffffffffc0200000 direct_map=ff19838ec0000000 vmalloc=ff3372b9c0000000 vmemmap=ff9780ce00000000
+KL-DATA text=ffffffffb8600000 module=ffffffffc0400000 direct_map=ff420c77c0000000 vmalloc=ff6828cf80000000 vmemmap=ffa0904400000000
+KL-DATA text=ffffffff86c00000 module=ffffffffc0200000 direct_map=ff33d574c0000000 vmalloc=ff5f9b8e00000000 vmemmap=ffd7bd3540000000
+KL-DATA text=ffffffffb5000000 module=ffffffffc0400000 direct_map=ff11f0f2c0000000 vmalloc=ff21d59540000000 vmemmap=ffdba56180000000
+KL-DATA text=ffffffff8ac00000 module=ffffffffc0200000 direct_map=ff1b37d1c0000000 vmalloc=ff73896c00000000 vmemmap=ffb0379680000000
+KL-DATA text=ffffffffb8000000 module=ffffffffc0200000 direct_map=ff4fcc5080000000 vmalloc=ff79642780000000 vmemmap=ffca034340000000
+KL-DATA text=ffffffffb4000000 module=ffffffffc0200000 direct_map=ff49623880000000 vmalloc=ff5acce740000000 vmemmap=ff8e373b80000000
+KL-DATA text=ffffffff9e600000 module=ffffffffc0400000 direct_map=ff2c875340000000 vmalloc=ff385eecc0000000 vmemmap=ff980cf280000000
+KL-DATA text=ffffffff92400000 module=ffffffffc0200000 direct_map=ff3ba4d540000000 vmalloc=ff54eac240000000 vmemmap=ffa923a680000000
+KL-DATA text=ffffffff9ae00000 module=ffffffffc0200000 direct_map=ff12d82bc0000000 vmalloc=ff18740380000000 vmemmap=ff52da5500000000
+KL-DATA text=ffffffff9b200000 module=ffffffffc0200000 direct_map=ff3a0bc840000000 vmalloc=ff66d7f440000000 vmemmap=ffc24b2d80000000
+KL-DATA text=ffffffff93200000 module=ffffffffc0200000 direct_map=ff4f1d3b80000000 vmalloc=ff8779b940000000 vmemmap=ffbed2b7c0000000
+KL-DATA text=ffffffff8b600000 module=ffffffffc0200000 direct_map=ff334d5e00000000 vmalloc=ff61a0c5c0000000 vmemmap=ffa6ebd1c0000000
+KL-DATA text=ffffffffa0800000 module=ffffffffc0400000 direct_map=ff2edb8b00000000 vmalloc=ff78f8a5c0000000 vmemmap=fff04f0a40000000
+KL-DATA text=ffffffff8fe00000 module=ffffffffc0200000 direct_map=ff2ccb9200000000 vmalloc=ff5e1433c0000000 vmemmap=ffca878000000000
+KL-DATA text=ffffffff9bc00000 module=ffffffffc0400000 direct_map=ff36b4fec0000000 vmalloc=ff7e08b280000000 vmemmap=ffbf40fdc0000000
+KL-DATA text=ffffffff82c00000 module=ffffffffc0200000 direct_map=ff184b8280000000 vmalloc=ff588eaf80000000 vmemmap=ff9ef447c0000000
+KL-DATA text=ffffffff93600000 module=ffffffffc0200000 direct_map=ff3ec80080000000 vmalloc=ff422eb240000000 vmemmap=ffaa9830c0000000
+KL-DATA text=ffffffff8ec00000 module=ffffffffc0400000 direct_map=ff39dd5780000000 vmalloc=ff3f346280000000 vmemmap=ffc2e83940000000
+
+where each area started in 32 boots
+area        with nokaslr      lowest            highest           different apart by multiples of
+text        ffffffff81000000  ffffffff82c00000  ffffffffb9200000  32        0x200000
+module      ffffffffc0000000  ffffffffc0200000  ffffffffc0400000  2         0x200000
+direct_map  ff11000000000000  ff11f0f2c0000000  ff4fcc5080000000  32        0x40000000
+vmalloc     ffa0000000000000  ff18740380000000  ff8779b940000000  32        0x40000000
+vmemmap     ffd4000000000000  ff52da5500000000  fff0ed5040000000  32        0x40000000

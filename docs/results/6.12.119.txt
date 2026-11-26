@@ -70,12 +70,33 @@ scenario default
   ok - 06-race: insmod succeeds
   ok - 06-race: with the mutex, two writers of 1048576 bytes each count 2097152
   ok - 06-race: rmmod succeeds
+  ok - 07-abi: insmod succeeds
+  ok - 07-abi: the kernel created /dev/abi
+  ok - 07-abi: the 64-bit caller gets its buffer filled through all three structs
+  ok - 07-abi: abi_native, a pointer and a long, is 16 bytes in the 64-bit program and 8 in the 32-bit one
+  ok - 07-abi: abi_padded, a __u32 before a __u64, is 16 bytes in the 64-bit program and 12 in the 32-bit one
+  ok - 07-abi: abi_fixed is 16 bytes in both
+  ok - 07-abi: only abi_fixed gives both programs the same command number
+  ok - 07-abi: with the compat handler translating, the 32-bit caller succeeds through all three
+  ok - 07-abi: without translation abi_native from 32-bit fails with ENOTTY
+  ok - 07-abi: without translation abi_padded from 32-bit fails with ENOTTY
+  ok - 07-abi: abi_fixed needs no translation: the 32-bit caller's buffer is filled
+  ok - 07-abi: the 64-bit caller is not affected
+  ok - 07-abi: rmmod succeeds
+  ok - 08-layout: insmod succeeds
+  ok - 08-layout: all five addresses could be read
+  ok - 08-layout: an unprivileged user cannot read /proc/kl_layout
+  ok - 08-layout: the areas lie in the documented order: direct map, vmalloc, vmemmap, image, modules
+  ok - 08-layout: the module was loaded inside the module area
+  ok - 08-layout: the module starts on a page boundary
+  ok - 08-layout: rmmod succeeds
+  ok - 08-layout: /proc/kl_layout is gone
   ok - host: the guest booted and started the tests
   ok - host: the guest ran to the end and powered off
   ok - host: the kernel log has no bug report
 
 scenario kaslr-on
-  ok - host: the log then says "Kernel Offset: 0xd200000 from 0xffffffff81000000"
+  ok - host: the log then says "Kernel Offset: 0x15e00000 from 0xffffffff81000000"
   ok - host: the guest booted and started the tests
   ok - host: the kernel panicked before the guest finished, as this scenario intends
 
@@ -99,6 +120,16 @@ scenario stale-timer
   ok - host: the log then says "Kernel panic - not syncing: Fatal exception in interrupt"
   ok - host: the guest booted and started the tests
   ok - host: the kernel panicked before the guest finished, as this scenario intends
+
+scenario layout-off
+  ok - 08-layout: nokaslr: the direct map starts at the documented address for 5-level paging
+  ok - 08-layout: nokaslr: the vmalloc area starts at the documented address
+  ok - 08-layout: nokaslr: vmemmap starts at the documented address
+  ok - 08-layout: nokaslr: the kernel image is at its link address
+  ok - 08-layout: nokaslr: the first module is loaded at the start of the module area
+  ok - host: the guest booted and started the tests
+  ok - host: the guest ran to the end and powered off
+  ok - host: the kernel log has no bug report
 
 scenario default (kernel flavour: debug)
   ok - 01-hello: insmod succeeds
@@ -170,6 +201,27 @@ scenario default (kernel flavour: debug)
   ok - 06-race: insmod succeeds
   ok - 06-race: with the mutex, two writers of 1048576 bytes each count 2097152
   ok - 06-race: rmmod succeeds
+  ok - 07-abi: insmod succeeds
+  ok - 07-abi: the kernel created /dev/abi
+  ok - 07-abi: the 64-bit caller gets its buffer filled through all three structs
+  ok - 07-abi: abi_native, a pointer and a long, is 16 bytes in the 64-bit program and 8 in the 32-bit one
+  ok - 07-abi: abi_padded, a __u32 before a __u64, is 16 bytes in the 64-bit program and 12 in the 32-bit one
+  ok - 07-abi: abi_fixed is 16 bytes in both
+  ok - 07-abi: only abi_fixed gives both programs the same command number
+  ok - 07-abi: with the compat handler translating, the 32-bit caller succeeds through all three
+  ok - 07-abi: without translation abi_native from 32-bit fails with ENOTTY
+  ok - 07-abi: without translation abi_padded from 32-bit fails with ENOTTY
+  ok - 07-abi: abi_fixed needs no translation: the 32-bit caller's buffer is filled
+  ok - 07-abi: the 64-bit caller is not affected
+  ok - 07-abi: rmmod succeeds
+  ok - 08-layout: insmod succeeds
+  ok - 08-layout: all five addresses could be read
+  ok - 08-layout: an unprivileged user cannot read /proc/kl_layout
+  ok - 08-layout: the areas lie in the documented order: direct map, vmalloc, vmemmap, image, modules
+  ok - 08-layout: the module was loaded inside the module area
+  ok - 08-layout: the module starts on a page boundary
+  ok - 08-layout: rmmod succeeds
+  ok - 08-layout: /proc/kl_layout is gone
   ok - host: the guest booted and started the tests
   ok - host: the guest ran to the end and powered off
   ok - host: the kernel log has no bug report
@@ -244,6 +296,27 @@ scenario default (kernel flavour: kcsan)
   ok - 06-race: insmod succeeds
   ok - 06-race: with the mutex, two writers of 1048576 bytes each count 2097152
   ok - 06-race: rmmod succeeds
+  ok - 07-abi: insmod succeeds
+  ok - 07-abi: the kernel created /dev/abi
+  ok - 07-abi: the 64-bit caller gets its buffer filled through all three structs
+  ok - 07-abi: abi_native, a pointer and a long, is 16 bytes in the 64-bit program and 8 in the 32-bit one
+  ok - 07-abi: abi_padded, a __u32 before a __u64, is 16 bytes in the 64-bit program and 12 in the 32-bit one
+  ok - 07-abi: abi_fixed is 16 bytes in both
+  ok - 07-abi: only abi_fixed gives both programs the same command number
+  ok - 07-abi: with the compat handler translating, the 32-bit caller succeeds through all three
+  ok - 07-abi: without translation abi_native from 32-bit fails with ENOTTY
+  ok - 07-abi: without translation abi_padded from 32-bit fails with ENOTTY
+  ok - 07-abi: abi_fixed needs no translation: the 32-bit caller's buffer is filled
+  ok - 07-abi: the 64-bit caller is not affected
+  ok - 07-abi: rmmod succeeds
+  ok - 08-layout: insmod succeeds
+  ok - 08-layout: all five addresses could be read
+  ok - 08-layout: an unprivileged user cannot read /proc/kl_layout
+  ok - 08-layout: the areas lie in the documented order: direct map, vmalloc, vmemmap, image, modules
+  ok - 08-layout: the module was loaded inside the module area
+  ok - 08-layout: the module starts on a page boundary
+  ok - 08-layout: rmmod succeeds
+  ok - 08-layout: /proc/kl_layout is gone
   ok - host: the guest booted and started the tests
   ok - host: the guest ran to the end and powered off
   ok - host: the kernel log has no bug report
@@ -254,4 +327,4 @@ scenario race (kernel flavour: kcsan)
   ok - host: the guest booted and started the tests
   ok - host: the guest ran to the end and powered off
 
-linux-6.12.119: 238 passed, 0 failed
+linux-6.12.119: 309 passed, 0 failed

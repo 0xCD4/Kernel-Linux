@@ -1,0 +1,29 @@
+KL-START scenario=layout-off kernel=6.18.65
+[    2.488974] layout: loading out-of-tree module taints kernel.
+KL-DATA text=ffffffff81000000 module=ffffffffc0000000 direct_map=ff11000000000000 vmalloc=ffa0000000000000 vmemmap=ffd4000000000000
+KL: ok - 08-layout: nokaslr: the direct map starts at the documented address for 5-level paging
+KL: ok - 08-layout: nokaslr: the vmalloc area starts at the documented address
+KL: ok - 08-layout: nokaslr: vmemmap starts at the documented address
+KL: ok - 08-layout: nokaslr: the kernel image is at its link address
+KL: ok - 08-layout: nokaslr: the first module is loaded at the start of the module area
+KL-DMESG-BEGIN
+[    2.182024] Run /init as init process
+[    2.182067]   with arguments:
+[    2.182081]     /init
+[    2.182087]     nokaslr
+[    2.182095]   with environment:
+[    2.182105]     HOME=/
+[    2.182111]     TERM=linux
+[    2.303050] mount (75) used greatest stack depth: 13952 bytes left
+[    2.369445] cat (79) used greatest stack depth: 13912 bytes left
+[    2.391226] tr (82) used greatest stack depth: 13896 bytes left
+[    2.394144] tsc: Refined TSC clocksource calibration: 2995.160 MHz
+[    2.395196] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2b2c69779e2, max_idle_ns: 440795300901 ns
+[    2.395555] clocksource: Switched to clocksource tsc
+[    2.488974] layout: loading out-of-tree module taints kernel.
+[    2.494351] layout: loaded, see /proc/kl_layout
+[    2.496606] insmod (87) used greatest stack depth: 13736 bytes left
+[    2.546274] layout: unloaded
+KL-DMESG-END
+KL-DONE
+[    2.600000] reboot: Power down
