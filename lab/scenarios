@@ -18,3 +18,4 @@ stale-file      05-lifetime   -        panic   oops=panic
 stale-timer     05-lifetime   -        panic   -
 default         all           debug    done    -
 default         all           kcsan    done    -
+race            06-race       kcsan    report  -
