@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0
+// SPDX-License-Identifier: CC-BY-NC-4.0
 /*
  * Step 7. One source file, built twice: as a 64-bit and as a 32-bit program.
  *

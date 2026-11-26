@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0
+// SPDX-License-Identifier: CC-BY-NC-4.0
 /*
  * Step 3. The same two ioctl calls from a 32-bit program.
  *

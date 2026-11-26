@@ -305,6 +305,16 @@ The file names refer to the Linux 6.18.65 source tree.
 11. `arch/x86/mm/kaslr.c`, function `kernel_randomize_memory()`, and `kaslr_memory_enabled()` in `arch/x86/include/asm/setup.h`.
 12. `execmem_arch_setup()` in `arch/x86/mm/init.c` and `mm/execmem.c`. In Linux 5.15.226 and 6.6.163 the same offset is `get_module_load_offset()` in `arch/x86/kernel/module.c`.
 
+## License
+
+Kernel-Linux, Copyright (c) 2024-2026 Ahmet Göker, comes under two licences, because part of it is loaded into the Linux kernel.
+
+The kernel modules are licensed under the GNU General Public License, version 2. These are the seven source files that carry `MODULE_LICENSE("GPL")`, one in each step directory except `04-kaslr`, and the two headers they share with their callers, `03-ioctl/ioctl_driver.h` and `07-abi/abi.h`. The kernel links a module against many of its functions only when the module declares a GPL-compatible licence. Step 3 uses four such functions, and on a kernel with lockdep every module that takes a mutex uses one more. The text is in `LICENSES/GPL-2.0.txt`.
+
+Everything else is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0). That covers this README, the documents, pictures and results under `docs/`, the lab scripts, the test scripts and the user space programs. The full text is in `LICENSE`.
+
+You may use, change and share that part for non-commercial purposes, provided you give credit. Credit means naming Ahmet Göker as the author and linking to this repository. Commercial use, such as paid training, needs written permission from the author.
+
 ## Author
 
 Ahmet Göker, [CSINT Research](https://csintresearch.org)

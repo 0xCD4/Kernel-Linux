@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0
+// SPDX-License-Identifier: CC-BY-NC-4.0
 /*
  * Step 2. One writer and one reader on the same device at the same time.
  *

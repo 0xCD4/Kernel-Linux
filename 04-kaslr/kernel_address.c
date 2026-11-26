@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0
+// SPDX-License-Identifier: CC-BY-NC-4.0
 /*
  * Step 4. How far did KASLR move the kernel at this boot?
  *
