@@ -1,0 +1,222 @@
+KL-START scenario=default kernel=5.15.226
+[    9.078026] hello_world: loading out-of-tree module taints kernel.
+KL: ok - 01-hello: insmod succeeds
+KL: ok - 01-hello: the kernel log has the greeting
+KL: ok - 01-hello: the module is listed in /proc/modules
+KL: ok - 01-hello: the parameter is readable in sysfs
+KL: ok - 01-hello: loading it set the out-of-tree taint flag
+KL: ok - 01-hello: rmmod succeeds
+KL: ok - 01-hello: the kernel log has the farewell
+KL: ok - 01-hello: the module is gone from /proc/modules
+KL: ok - 01-hello: a parameter given to insmod reaches the module
+KL: ok - 02-chardev: insmod succeeds
+KL: ok - 02-chardev: register_chrdev alone creates no node in /dev
+KL: ok - 02-chardev: the major number is listed in /proc/devices
+KL: ok - 02-chardev: a read returns what was written
+KL: ok - 02-chardev: opening with O_TRUNC drops the old content
+KL: ok - 02-chardev: opening with O_APPEND adds to the end
+KL: ok - 02-chardev: a write split into three calls keeps every byte
+KL: ok - 02-chardev: a read at an offset returns the bytes at that offset
+KL: ok - 02-chardev: a read in pieces of five bytes returns everything once
+KL: ok - 02-chardev: the device holds exactly its 100 bytes after a 150 byte write
+KL: ok - 02-chardev: the bytes that did not fit are refused with ENOSPC
+KL: ok - 02-chardev: all 100 kept bytes are the ones that were written
+    hammer: 142853 reads, 0 torn
+KL: ok - 02-chardev: no read saw a half written line while another CPU was writing
+KL: ok - 02-chardev: rmmod is refused while the device is open
+KL: ok - 02-chardev: the module is still loaded after the refused rmmod
+KL: ok - 02-chardev: rmmod succeeds once the device is closed
+KL: ok - 02-chardev: the major number is gone from /proc/devices
+KL: ok - 03-ioctl: insmod succeeds
+KL: ok - 03-ioctl: device_create made /dev/ioctl_dev appear without mknod
+KL: ok - 03-ioctl: the class is visible in /sys/class
+KL: ok - 03-ioctl: a 64-bit caller reads back the value it wrote
+KL: ok - 03-ioctl: a negative value survives the round trip
+KL: ok - 03-ioctl: the interactive prompt still works
+KL: ok - 03-ioctl: a command the driver does not have fails with ENOTTY
+KL: ok - 03-ioctl: a pointer the kernel cannot read fails with EFAULT
+    ioctl32: pointer size 4, WR_VALUE 0x40046161, RD_VALUE 0x80046162
+    ioctl32: ioctl(WR_VALUE) returned 0
+    ioctl32: ioctl(RD_VALUE) returned 0, value -4321
+    test_ioctl: pointer size 8, WR_VALUE 0x40046161, RD_VALUE 0x80046162
+KL: ok - 03-ioctl: the 32-bit and the 64-bit caller compute the same command numbers
+KL: ok - 03-ioctl: the 32-bit caller reads back the value it wrote
+KL: ok - 03-ioctl: the driver saw the value the 32-bit caller sent
+KL: ok - 03-ioctl: rmmod is refused while the device is open
+KL: ok - 03-ioctl: rmmod succeeds once the device is closed
+KL: ok - 03-ioctl: /dev/ioctl_dev is gone
+KL: ok - 03-ioctl: the class is gone from /sys/class
+KL: ok - 03-ioctl: the module loads and unloads a second time
+KL: ok - 04-kaslr: the program exits 0 as root
+    _stext at run time:  0xffffffffb8e00000 (/proc/kallsyms)
+    _stext at link time: 0xffffffff81000000 (/kl/System.map)
+    KASLR Offset: 0x37e00000
+KL: ok - 04-kaslr: the offset equals kallsyms _stext minus System.map _stext
+KL: ok - 04-kaslr: the built-in x86_64 link address gives the same offset
+KL: ok - 04-kaslr: the offset is a multiple of 2 MiB, the alignment of the kernel image
+KL: ok - 04-kaslr: the offset is below 1 GiB, the size of the kernel image area
+    kptr_restrict perf_event_paranoid user   _stext in /proc/kallsyms
+    0             2                   root ffffffffb8e00000
+KL: ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=2: the address is shown for root
+    0             2                   nobody 0000000000000000
+KL: ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=2: the address is hidden for nobody
+    0             1                   nobody ffffffffb8e00000
+KL: ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=1: the address is shown for nobody
+    1             2                   root ffffffffb8e00000
+KL: ok - 04-kaslr: kptr_restrict=1 perf_event_paranoid=2: the address is shown for root
+    1             1                   nobody 0000000000000000
+KL: ok - 04-kaslr: kptr_restrict=1 perf_event_paranoid=1: the address is hidden for nobody
+    2             2                   root 0000000000000000
+KL: ok - 04-kaslr: kptr_restrict=2 perf_event_paranoid=2: the address is hidden for root
+    2             1                   nobody 0000000000000000
+KL: ok - 04-kaslr: kptr_restrict=2 perf_event_paranoid=1: the address is hidden for nobody
+KL: ok - 04-kaslr: the program exits 2 when the addresses are hidden from it
+KL: ok - 04-kaslr: and says why
+KL: ok - 04-kaslr: with kptr_restrict=2 it exits 2 even as root
+KL: ok - 05-lifetime: insmod succeeds
+KL: ok - 05-lifetime: nobody uses the module yet: reference count 0
+KL: ok - 05-lifetime: an open file holds one reference
+KL: ok - 05-lifetime: rmmod is refused while the file is open
+KL: ok - 05-lifetime: closing the file drops the reference
+KL: ok - 05-lifetime: the timer has been ticking for a second
+KL: ok - 05-lifetime: rmmod succeeds once the file is closed
+KL: ok - 05-lifetime: the module is gone
+KL: ok - 06-race: the guest has two CPUs
+KL: ok - 06-race: insmod succeeds
+[   15.829157] ==================================================================
+[   15.829157] BUG: KCSAN: data-race in mutex_spin_on_owner+0x49/0x110
+[   15.829157] 
+[   15.829157] race at unknown origin, with read to 0xff15ba0d021baeb4 of 4 bytes by task 218 on cpu 0:
+[   15.829157]  mutex_spin_on_owner+0x49/0x110
+[   15.829157]  __mutex_lock.constprop.0+0x396/0xab0
+[   15.829157]  __mutex_lock_interruptible_slowpath+0xa/0x10
+[   15.829157]  mutex_lock_interruptible+0x91/0xa0
+[   15.829157]  race_write+0x8f/0xa3 [race]
+[   15.829157]  vfs_write+0x101/0x3c0
+[   15.829157]  ksys_write+0xa2/0x140
+[   15.829157]  __x64_sys_write+0x38/0x50
+[   15.829157]  x64_sys_call+0x75/0x1ad0
+[   15.829157]  do_syscall_64+0x35/0x90
+[   15.829157]  entry_SYSCALL_64_after_hwframe+0x6c/0xd6
+[   15.829157] 
+[   15.829157] value changed: 0x00000001 -> 0x00000000
+[   15.829157] 
+[   15.829157] Reported by Kernel Concurrency Sanitizer on:
+[   15.829157] CPU: 0 PID: 218 Comm: dd Tainted: G           O      5.15.226 #1
+[   15.829157] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+[   15.829157] ==================================================================
+KL: ok - 06-race: with the mutex, two writers of 1048576 bytes each count 2097152
+KL: ok - 06-race: rmmod succeeds
+KL: ok - 07-abi: insmod succeeds
+KL: ok - 07-abi: the kernel created /dev/abi
+    abi64: pointer 8 long 8
+    abi64: native size 16 command 0x40106b01 result 0 filled
+    abi64: padded size 16 command 0x40106b02 result 0 filled
+    abi64: fixed size 16 command 0x40106b03 result 0 filled
+KL: ok - 07-abi: the 64-bit caller gets its buffer filled through all three structs
+    abi32: pointer 4 long 4
+    abi32: native size 8 command 0x40086b01 result 0 filled
+    abi32: padded size 12 command 0x400c6b02 result 0 filled
+    abi32: fixed size 16 command 0x40106b03 result 0 filled
+KL: ok - 07-abi: abi_native, a pointer and a long, is 16 bytes in the 64-bit program and 8 in the 32-bit one
+KL: ok - 07-abi: abi_padded, a __u32 before a __u64, is 16 bytes in the 64-bit program and 12 in the 32-bit one
+KL: ok - 07-abi: abi_fixed is 16 bytes in both
+KL: ok - 07-abi: only abi_fixed gives both programs the same command number
+KL: ok - 07-abi: with the compat handler translating, the 32-bit caller succeeds through all three
+    abi32, translate=0: pointer 4 long 4
+    abi32, translate=0: native size 8 command 0x40086b01 result -25 untouched
+    abi32, translate=0: padded size 12 command 0x400c6b02 result -25 untouched
+    abi32, translate=0: fixed size 16 command 0x40106b03 result 0 filled
+KL: ok - 07-abi: without translation abi_native from 32-bit fails with ENOTTY
+KL: ok - 07-abi: without translation abi_padded from 32-bit fails with ENOTTY
+KL: ok - 07-abi: abi_fixed needs no translation: the 32-bit caller's buffer is filled
+KL: ok - 07-abi: the 64-bit caller is not affected
+KL: ok - 07-abi: rmmod succeeds
+KL-DATA text=ffffffffb8e00000 module=ffffffffc030c000 direct_map=ff15ba0d00000000 vmalloc=ff61da1c40000000 vmemmap=ffdb9aaec0000000
+KL: ok - 08-layout: insmod succeeds
+KL: ok - 08-layout: all five addresses could be read
+KL: ok - 08-layout: an unprivileged user cannot read /proc/kl_layout
+KL: ok - 08-layout: the areas lie in the documented order: direct map, vmalloc, vmemmap, image, modules
+KL: ok - 08-layout: the module was loaded inside the module area
+KL: ok - 08-layout: the module starts on a page boundary
+KL: ok - 08-layout: rmmod succeeds
+KL: ok - 08-layout: /proc/kl_layout is gone
+KL-DMESG-BEGIN
+[    8.690888] Run /init as init process
+[    8.691362]   with arguments:
+[    8.691421]     /init
+[    8.691458]   with environment:
+[    8.691493]     HOME=/
+[    8.691516]     TERM=linux
+[    8.810988] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[    8.874364] mount (89) used greatest stack depth: 13976 bytes left
+[    9.078026] hello_world: loading out-of-tree module taints kernel.
+[    9.093950] hello_world: Hello, World!
+[    9.243511] hello_world: Goodbye!
+[    9.336703] hello_world: Hello, QEMU!
+[    9.391725] hello_world: Goodbye!
+[    9.446993] simple_char_driver: loaded with major number 249
+[   11.892742] simple_char_driver: unloaded
+[   11.983603] ioctl_driver: /dev/ioctl_dev is ready, major number 249
+[   11.987505] insmod (143) used greatest stack depth: 13496 bytes left
+[   12.018863] ioctl_driver: device opened
+[   12.020584] ioctl_driver: wrote value 1234
+[   12.020793] ioctl_driver: read value 1234
+[   12.022754] ioctl_driver: device closed
+[   12.052339] ioctl_driver: device opened
+[   12.052582] ioctl_driver: wrote value -77
+[   12.052676] ioctl_driver: read value -77
+[   12.053840] ioctl_driver: device closed
+[   12.080414] ioctl_driver: device opened
+[   12.083583] ioctl_driver: wrote value 55
+[   12.083687] ioctl_driver: read value 55
+[   12.083983] ioctl_driver: device closed
+[   12.106907] ioctl_driver: device opened
+[   12.110525] ioctl_driver: device closed
+[   12.126588] ioctl_driver: device opened
+[   12.129363] ioctl_driver: device closed
+[   12.147836] ioctl_driver: device opened
+[   12.148574] ioctl_driver: wrote value -4321
+[   12.149296] ioctl_driver: read value -4321
+[   12.151013] ioctl_driver: device closed
+[   12.301080] ioctl_driver: device opened
+[   12.324745] ioctl_driver: device closed
+[   12.366803] ioctl_driver: unloaded
+[   12.393810] ioctl_driver: /dev/ioctl_dev is ready, major number 249
+[   12.411574] ioctl_driver: unloaded
+[   13.370919] lifetime: loaded, keep_owner=1 stop_timer=1
+[   14.529309] lifetime: unloaded
+[   15.662881] race: loaded, locked=1
+[   15.829157] ==================================================================
+[   15.829157] BUG: KCSAN: data-race in mutex_spin_on_owner+0x49/0x110
+[   15.829157] 
+[   15.829157] race at unknown origin, with read to 0xff15ba0d021baeb4 of 4 bytes by task 218 on cpu 0:
+[   15.829157]  mutex_spin_on_owner+0x49/0x110
+[   15.829157]  __mutex_lock.constprop.0+0x396/0xab0
+[   15.829157]  __mutex_lock_interruptible_slowpath+0xa/0x10
+[   15.829157]  mutex_lock_interruptible+0x91/0xa0
+[   15.829157]  race_write+0x8f/0xa3 [race]
+[   15.829157]  vfs_write+0x101/0x3c0
+[   15.829157]  ksys_write+0xa2/0x140
+[   15.829157]  __x64_sys_write+0x38/0x50
+[   15.829157]  x64_sys_call+0x75/0x1ad0
+[   15.829157]  do_syscall_64+0x35/0x90
+[   15.829157]  entry_SYSCALL_64_after_hwframe+0x6c/0xd6
+[   15.829157] 
+[   15.829157] value changed: 0x00000001 -> 0x00000000
+[   15.829157] 
+[   15.829157] Reported by Kernel Concurrency Sanitizer on:
+[   15.829157] CPU: 0 PID: 218 Comm: dd Tainted: G           O      5.15.226 #1
+[   15.829157] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+[   15.829157] ==================================================================
+[   15.918717] dd (218) used greatest stack depth: 13304 bytes left
+[   15.949540] race: unloaded, counter=2097152
+[   16.006681] abi: loaded, translate=1
+[   16.434010] abi: unloaded
+[   16.459689] abi: loaded, translate=0
+[   16.635868] abi: unloaded
+[   16.684584] layout: loaded, see /proc/kl_layout
+[   16.917887] layout: unloaded
+KL-DMESG-END
+KL-DONE
+[   17.040362] reboot: Power down

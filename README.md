@@ -77,7 +77,7 @@ A scenario that should finish fails if the guest does not power off, and it also
 
 A scenario that should crash prints `KL-EXPECT <text>` before it pulls the trigger. The host then requires that text further down in the log, and requires the panic.
 
-One report is listed in the output instead of counted. Linux 5.15 reads a field of a mutex owner without marking the read, in `mutex_spin_on_owner()`, and KCSAN reports that now and then when two CPUs want the same lock. From 6.1 on the read is marked [9].
+One report is listed in the output instead of counted. Linux 5.15 reads a field of a mutex owner without marking the read, in `mutex_spin_on_owner()`, and KCSAN reports that when two CPUs want the same lock. From 6.1 on the read is marked [9]. In nine runs of the default scenario on the 5.15.226 KCSAN kernel it appeared once, and that log is [kept](docs/results/logs/5.15.226-default-kcsan-with-mutex-report.log).
 
 ## Notes on each step
 
