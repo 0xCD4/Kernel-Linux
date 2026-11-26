@@ -91,12 +91,24 @@ judge() {
 
 	if [ "$end" = done ]; then
 		# Nothing after the start of the tests may look like a kernel bug report.
-		if sed -n '/^KL-START /,$p' "$txt" | grep -E 'BUG:|WARNING:|Oops|Call Trace:|general protection|UBSAN:|KASAN:|KCSAN:|refcount_t:|sleeping function called|circular locking' > "$log.dirty"; then
+		#
+		# One known report is set aside and listed instead of counted. Linux 5.15 reads
+		# owner->on_cpu without a marker in mutex_spin_on_owner() (kernel/locking/mutex.c),
+		# and KCSAN reports that now and then when two CPUs want the same mutex. The race is
+		# inside the kernel's own lock. From 6.1 on the read is marked with READ_ONCE().
+		sed -n '/^KL-START /,$p' "$txt" | sed 's/^\[ *[0-9.]*\] //' |
+			grep -E 'BUG:|WARNING:|Oops|Call Trace:|general protection|UBSAN:|KASAN:|KCSAN:|refcount_t:|sleeping function called|circular locking' > "$log.dirty" || true
+		grep -E '^BUG: KCSAN: data-race in mutex_spin_on_owner\+[0-9a-fx/]+$' "$log.dirty" | sort -u > "$log.kernel-races" || true
+		if grep -v -x -F -f "$log.kernel-races" "$log.dirty" | grep -q .; then
 			host 1 "the kernel log has no bug report (see $(basename "$log").dirty)"
 		else
 			rm -f "$log.dirty"
 			host 0 "the kernel log has no bug report"
 		fi
+		while IFS= read -r line; do
+			say "  note - host: known KCSAN report in the kernel's mutex code, not counted: ${line#BUG: KCSAN: }"
+		done < "$log.kernel-races"
+		[ -s "$log.kernel-races" ] || rm -f "$log.kernel-races"
 	fi
 }
 
