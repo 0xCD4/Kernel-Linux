@@ -21,8 +21,9 @@ summary=$logs/summary.txt
 export KL_RUN_ID=$$
 
 command -v qemu-system-x86_64 >/dev/null || die "qemu-system-x86_64 not found"
-rm -rf "$logs"
+# Old logs of this version go, the output of lab/survey.sh in the same directory stays.
 mkdir -p "$logs"
+find "$logs" -maxdepth 1 -type f ! -name 'survey*' -delete
 
 total_ok=0
 total_bad=0
