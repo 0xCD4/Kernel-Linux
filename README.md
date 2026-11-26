@@ -271,9 +271,11 @@ The summaries are in [docs/results](docs/results), one file per release. The ser
 
 ## What was tested and what was not
 
-Every scenario in `lab/scenarios` ran on the six releases above, on kernels built from the kernel.org tarballs with gcc 15.2.0, in QEMU 10.2.1 with software emulation (TCG) and two virtual CPUs. The host was Ubuntu 26.04 under WSL2. The steps compile without warnings on all six, and sparse reports nothing for the modules on 6.18.65. The survey of step 8 ran on 6.18.65 and on 6.6.163, 32 boots each.
+Every scenario in `lab/scenarios` ran on the six releases above, on kernels built from the kernel.org tarballs with gcc 15.2.0, in QEMU 10.2.1 with software emulation (TCG) and two virtual CPUs. The host was Ubuntu 26.04 under WSL2. The steps compile without warnings on all six, and sparse reports nothing for the modules on 6.18.65. The survey of step 8 ran on 6.18.65 and on 6.6.163, 32 boots each. For these runs the tools came from Ubuntu packages unpacked into a home directory.
 
-KVM, real hardware, a distribution kernel with its own headers, clang, a 32-bit kernel, module signing with Secure Boot, and releases older than 5.15 were not tested. `make modules` was only run with `KDIR` pointing at a kernel built by the lab. On arm64 `kernel_address` needs a `System.map`, and that path was read but never run. The tarballs were compared with kernel.org's SHA-256 list. The PGP signature on that list was not checked. The tools came from Ubuntu packages unpacked into a home directory, so the package list above was not installed with `apt` as written.
+The first run of the workflow on GitHub's Ubuntu 26.04 runner passed as well, with the tools installed by `apt` from the list above. It ran 119 checks on the plain kernel of each release, 93 on the debug kernel and 97 on the kcsan kernel of 6.18.65. Its output is in [docs/results/github-actions-first-run.txt](docs/results/github-actions-first-run.txt).
+
+KVM, real hardware, a distribution kernel with its own headers, clang, a 32-bit kernel, module signing with Secure Boot, and releases older than 5.15 were not tested. `make modules` was only run with `KDIR` pointing at a kernel built by the lab. On arm64 `kernel_address` needs a `System.map`, and that path was read but never run. The tarballs were compared with kernel.org's SHA-256 list. The PGP signature on that list was not checked.
 
 ## Project layout
 
