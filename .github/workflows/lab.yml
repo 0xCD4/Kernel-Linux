@@ -1,0 +1,99 @@
+# Builds the kernels listed in lab/versions and runs every scenario in QEMU.
+#
+# plain      one job per release: the kernel without extra checks, all its scenarios
+# checking   two jobs for the first release in lab/versions: the "debug" kernel (KASAN, lockdep)
+#            and the "kcsan" kernel, each with the scenarios that need it
+#
+# QEMU runs with software emulation here, as on the machine the published results come from.
+name: lab
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TOOLS: build-essential flex bison bc libelf-dev libssl-dev cpio curl xz-utils qemu-system-x86 busybox-static
+  # One boot may take this many seconds. A shared runner is slower than a desktop.
+  KL_TIMEOUT: 1500
+
+jobs:
+  versions:
+    name: Read lab/versions
+    runs-on: ubuntu-26.04
+    outputs:
+      all: ${{ steps.read.outputs.all }}
+      first: ${{ steps.read.outputs.first }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        run: |
+          echo "all=$(grep -v '^#' lab/versions | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+          echo "first=$(grep -v '^#' lab/versions | head -n 1)" >> "$GITHUB_OUTPUT"
+
+  plain:
+    name: Linux ${{ matrix.kernel }}
+    needs: versions
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        kernel: ${{ fromJSON(needs.versions.outputs.all) }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $TOOLS
+      - name: Build the kernel
+        run: make kernel KERNEL=${{ matrix.kernel }}
+      - name: Run the scenarios
+        run: make test KERNEL=${{ matrix.kernel }}
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs-${{ matrix.kernel }}
+          path: |
+            .cache/logs/
+            .cache/build/*/build.log
+          if-no-files-found: ignore
+
+  checking:
+    name: Linux ${{ needs.versions.outputs.first }} with ${{ matrix.flavour }}
+    needs: versions
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        flavour: [debug, kcsan]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $TOOLS
+      - name: Build the kernel
+        run: bash lab/kernel.sh ${{ needs.versions.outputs.first }} ${{ matrix.flavour }}
+      # The plain kernel is not built in this job, so its scenarios are listed as NOT RUN.
+      - name: Run the scenarios
+        run: make test KERNEL=${{ needs.versions.outputs.first }}
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs-${{ needs.versions.outputs.first }}-${{ matrix.flavour }}
+          path: |
+            .cache/logs/
+            .cache/build/*/build.log
+          if-no-files-found: ignore

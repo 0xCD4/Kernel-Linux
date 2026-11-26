@@ -265,6 +265,8 @@ Passed checks per boot. Every kernel was built from the kernel.org tarball by `l
 | `race` | kcsan | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 |
 | All | | 309 of 309 | 309 of 309 | 309 of 309 | 309 of 309 | 309 of 309 | 309 of 309 |
 
+The workflow in [.github/workflows/lab.yml](.github/workflows/lab.yml) repeats the run on GitHub's Ubuntu 26.04 runners at every push. It takes the plain kernel of each release, and the debug and kcsan kernels of the first release in `lab/versions`.
+
 The summaries are in [docs/results](docs/results), one file per release. The serial logs of the 6.18.65 run are in [docs/results/logs](docs/results/logs). Each log starts at the first line the tests print, and the boot messages before it are left out. The two survey outputs are there as well. The pictures were taken in boots of their own, so their addresses and time stamps differ from those in the logs.
 
 ## What was tested and what was not
@@ -286,6 +288,7 @@ lab/guest/           init and test helpers that run inside the guest
 lab/*.config         kernel configuration fragments (lab, debug, kcsan, screen)
 docs/results/        summaries and logs of the published runs
 docs/img/            the pictures above; docs/SOURCES.md says where each one comes from
+.github/workflows/   the same run on GitHub's runners
 ```
 
 ## Sources
