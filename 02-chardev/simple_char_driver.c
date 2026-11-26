@@ -121,5 +121,5 @@ module_init(char_driver_init);
 module_exit(char_driver_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("ShadowIntel");
+MODULE_AUTHOR("Ahmet Göker");
 MODULE_DESCRIPTION("A simple character driver");

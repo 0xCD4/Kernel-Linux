@@ -99,5 +99,5 @@ module_init(race_init);
 module_exit(race_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("ShadowIntel");
+MODULE_AUTHOR("Ahmet Göker");
 MODULE_DESCRIPTION("A counter that two CPUs update with and without a lock");

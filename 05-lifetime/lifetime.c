@@ -111,5 +111,5 @@ module_init(lifetime_init);
 module_exit(lifetime_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("ShadowIntel");
+MODULE_AUTHOR("Ahmet Göker");
 MODULE_DESCRIPTION("What an open file and a timer do to a module that is being removed");

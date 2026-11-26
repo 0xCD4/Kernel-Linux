@@ -34,6 +34,6 @@ module_init(hello_init);
 module_exit(hello_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("ShadowIntel");
+MODULE_AUTHOR("Ahmet Göker");
 MODULE_DESCRIPTION("A simple Hello World kernel module");
 MODULE_VERSION("0.2");

@@ -137,5 +137,5 @@ module_init(ioctl_driver_init);
 module_exit(ioctl_driver_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("ShadowIntel");
+MODULE_AUTHOR("Ahmet Göker");
 MODULE_DESCRIPTION("A simple IOCTL driver");

@@ -162,5 +162,5 @@ module_init(abi_init);
 module_exit(abi_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("ShadowIntel");
+MODULE_AUTHOR("Ahmet Göker");
 MODULE_DESCRIPTION("One ioctl request in three struct layouts, for 32-bit and 64-bit callers");

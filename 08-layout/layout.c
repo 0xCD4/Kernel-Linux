@@ -53,5 +53,5 @@ module_init(layout_init);
 module_exit(layout_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("ShadowIntel");
+MODULE_AUTHOR("Ahmet Göker");
 MODULE_DESCRIPTION("Shows where the direct map, the vmalloc area and vmemmap start");
