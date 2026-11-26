@@ -11,7 +11,10 @@
 #include <linux/kernel.h>
 #include <linux/module.h>
 
-/* "insmod hello_world.ko whom=QEMU" changes the name. /sys/module/hello_world/parameters/whom shows it. */
+/*
+ * "insmod hello_world.ko whom=QEMU" changes the name.
+ * /sys/module/hello_world/parameters/whom shows the current value.
+ */
 static char *whom = "World";
 module_param(whom, charp, 0444);
 MODULE_PARM_DESC(whom, "Name to greet in the kernel log");

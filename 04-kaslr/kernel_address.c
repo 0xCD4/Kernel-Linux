@@ -46,7 +46,8 @@ static int find_stext(const char *path, unsigned long *addr)
 		return -1;
 	}
 	while (fgets(line, sizeof(line), file)) {
-		if (sscanf(line, "%lx %c %1023s", &value, &type, symbol) == 3 && strcmp(symbol, "_stext") == 0) {
+		if (sscanf(line, "%lx %c %1023s", &value, &type, symbol) == 3 &&
+		    strcmp(symbol, "_stext") == 0) {
 			fclose(file);
 			*addr = value;
 			return 0;
@@ -69,7 +70,8 @@ static void explain_hidden(void)
 	}
 	fprintf(stderr,
 		"%s shows _stext at address 0: the kernel hides symbol addresses from this process.\n"
-		"kptr_restrict is %s. With 0 or 1 a process needs CAP_SYSLOG (root has it), with 2 nobody gets them.\n",
+		"kptr_restrict is %s. At 0 and 1 a process with CAP_SYSLOG sees them, and root has it.\n"
+		"At 0 every process sees them when perf_event_paranoid is 1 or lower. At 2 none does.\n",
 		KALLSYMS_PATH, value);
 }
 
@@ -107,11 +109,13 @@ int main(int argc, char **argv)
 		source = "x86_64 default";
 		link = X86_64_DEFAULT_STEXT;
 	} else {
-		fprintf(stderr, "no built-in link address for %s, pass the kernel's System.map with -m\n", uts.machine);
+		fprintf(stderr, "no built-in link address for %s, pass the kernel's System.map with -m\n",
+			uts.machine);
 		return 1;
 	}
 	if (link == 0) {
-		fprintf(stderr, "%s lists _stext at address 0, it is not a usable System.map\n", source);
+		fprintf(stderr, "%s lists _stext at address 0, it is not a usable System.map\n",
+			source);
 		return 1;
 	}
 

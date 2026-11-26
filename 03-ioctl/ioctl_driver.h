@@ -9,10 +9,10 @@
 #include <linux/types.h>
 
 /*
- * The last argument of _IOW() and _IOR() is the type of the data, not a pointer to it. The
- * macro stores sizeof(type) inside the command number. Written with "int32_t *", the number
- * would carry the size of a pointer, which is 8 in a 64-bit program and 4 in a 32-bit one,
- * and the two programs would no longer agree on the number of the same command.
+ * The last argument of _IOW() and _IOR() is the type of the data. The macro stores
+ * sizeof(type) inside the command number. Written with "int32_t *", the number would carry
+ * the size of a pointer, which is 8 in a 64-bit program and 4 in a 32-bit one, and the two
+ * programs would no longer agree on the number of the same command.
  */
 #define WR_VALUE _IOW('a', 'a', __s32)
 #define RD_VALUE _IOR('a', 'b', __s32)
