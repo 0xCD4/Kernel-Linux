@@ -16,6 +16,7 @@ kaslr-on        04-kaslr      -        panic   -
 kaslr-off       04-kaslr      -        panic   nokaslr
 stale-file      05-lifetime   -        panic   oops=panic
 stale-timer     05-lifetime   -        panic   -
+layout-off      08-layout     -        done    nokaslr
 default         all           debug    done    -
 default         all           kcsan    done    -
 race            06-race       kcsan    report  -
