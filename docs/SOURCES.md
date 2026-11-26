@@ -21,7 +21,7 @@ The light and the dark picture of a pair are two boots. Addresses, time stamps a
 
 ## The pictures
 
-All captures were taken on 26 November 2026 with QEMU 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3), software emulation (TCG), two virtual CPUs. The guest kernel is Linux 6.18.65 built with gcc 15.2.0.
+All captures were taken on 26 November 2026 with QEMU 10.2.1 (Debian package `1:10.2.1+ds-1ubuntu3.3`), software emulation (TCG), two virtual CPUs. The guest kernel is Linux 6.18.65 built with gcc 15.2.0.
 
 | Picture | Size | Scenario | Kernel flavour | Cut from the full screen |
 |---|---|---|---|---|
