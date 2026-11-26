@@ -1,6 +1,21 @@
-#include <linux/module.h>
-#include <linux/kernel.h>
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Step 2. A character device that keeps up to MAX_SIZE bytes.
+ *
+ * The device behaves like a small file. A write stores bytes at the file position, a read
+ * returns them from the file position. Opening it for writing with O_TRUNC, which is what
+ * "echo text > /dev/mydev" does, empties it first.
+ *
+ * register_chrdev() only reserves a major number. It does not create a node in /dev, so this
+ * step still needs "mknod /dev/mydev c <major> 0". Step 3 lets the kernel create the node.
+ */
+#define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
+
 #include <linux/fs.h>
+#include <linux/kernel.h>
+#include <linux/module.h>
+#include <linux/mutex.h>
+#include <linux/string.h>
 #include <linux/uaccess.h>
 
 #define DEVICE_NAME "mydev"
@@ -8,76 +23,102 @@
 
 static int major_num;
 static char message[MAX_SIZE];
-static int message_len = 0;
+static size_t message_len;
+/* read() and write() can run on two CPUs at once. Everything above is touched under this lock. */
+static DEFINE_MUTEX(message_lock);
+
+static int device_open(struct inode *inode, struct file *filp)
+{
+	if ((filp->f_mode & FMODE_WRITE) && (filp->f_flags & O_TRUNC)) {
+		if (mutex_lock_interruptible(&message_lock))
+			return -ERESTARTSYS;
+		memset(message, 0, sizeof(message));
+		message_len = 0;
+		mutex_unlock(&message_lock);
+	}
+	return 0;
+}
 
 static ssize_t device_write(struct file *filp, const char __user *buffer, size_t length, loff_t *offset)
 {
-    size_t bytes_to_copy = min(length, (size_t)MAX_SIZE);
-    if (copy_from_user(message, buffer, bytes_to_copy))
-        return -EFAULT;
-    message_len = bytes_to_copy;
-    *offset += bytes_to_copy;
-    return bytes_to_copy;
+	ssize_t ret;
+
+	if (mutex_lock_interruptible(&message_lock))
+		return -ERESTARTSYS;
+
+	if (filp->f_flags & O_APPEND)
+		*offset = message_len;
+
+	/*
+	 * A full device must say so. Returning 0 here would make "cat file > /dev/mydev" call
+	 * write() again and again with the bytes that did not fit.
+	 */
+	if (*offset >= MAX_SIZE) {
+		ret = -ENOSPC;
+		goto out;
+	}
+
+	length = min_t(size_t, length, MAX_SIZE - *offset);
+	if (copy_from_user(message + *offset, buffer, length)) {
+		ret = -EFAULT;
+		goto out;
+	}
+
+	*offset += length;
+	if (*offset > message_len)
+		message_len = *offset;
+	ret = length;
+out:
+	mutex_unlock(&message_lock);
+	return ret;
 }
 
 static ssize_t device_read(struct file *filp, char __user *buffer, size_t length, loff_t *offset)
 {
-    // Check offset condition
-    if (*offset >= message_len)
-        return 0;
+	ssize_t ret;
 
-    // Calculate bytes to copy
-    int bytes_to_copy = min(length, (size_t)(message_len - *offset));
-    
-    // --- Start of core read operations ---
-    // 1. Use copy_to_user to transfer data
-    if (copy_to_user(buffer, message + *offset, bytes_to_copy))
-        return -EFAULT;
-
-    // 2. Update offset position
-    *offset += bytes_to_copy;
-
-    // 3. Return number of bytes copied
-    return bytes_to_copy;
-    // --- End of core read operations ---
+	if (mutex_lock_interruptible(&message_lock))
+		return -ERESTARTSYS;
+	/* Copies at most message_len - *offset bytes, advances *offset, returns 0 at the end. */
+	ret = simple_read_from_buffer(buffer, length, offset, message, message_len);
+	mutex_unlock(&message_lock);
+	return ret;
 }
 
-static struct file_operations fops = {
-    .write = device_write,
-    .read = device_read,
+static const struct file_operations fops = {
+	/*
+	 * Without .owner the kernel does not count open files against the module. rmmod would
+	 * then succeed while a process still holds the device open, and the next call through
+	 * that file would run code that is no longer there.
+	 */
+	.owner = THIS_MODULE,
+	.open = device_open,
+	.read = device_read,
+	.write = device_write,
 };
 
 static int __init char_driver_init(void)
 {
-    // Register device and call register_chrdev()
-    major_num = register_chrdev(0, DEVICE_NAME, &fops);
+	/* 0 asks the kernel to pick a free major number, which is the return value. */
+	major_num = register_chrdev(0, DEVICE_NAME, &fops);
+	if (major_num < 0) {
+		pr_err("failed to register the device: %d\n", major_num);
+		return major_num;
+	}
 
-    // Check for error
-    if (major_num < 0) {
-        // Print error
-        printk(KERN_ALERT "Failed to register device\n");
-        return major_num;
-    }
-
-    // Print major number on success
-    printk(KERN_INFO "MyDev module loaded with major number %d\n", major_num);
-    return 0;
+	pr_info("loaded with major number %d\n", major_num);
+	return 0;
 }
 
 static void __exit char_driver_exit(void)
 {
-    // Unregister device in char_driver_exit
-    
-    // Call unregister_chrdev()
-    unregister_chrdev(major_num, DEVICE_NAME);
-    
-    // Print module unload message
-    printk(KERN_INFO "MyDev module unloaded\n");
+	unregister_chrdev(major_num, DEVICE_NAME);
+	pr_info("unloaded\n");
 }
 
 module_init(char_driver_init);
 module_exit(char_driver_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("shadowintel");
-MODULE_DESCRIPTION("A simple character driver"); 
+MODULE_AUTHOR("ShadowIntel");
+MODULE_DESCRIPTION("A simple character driver");
