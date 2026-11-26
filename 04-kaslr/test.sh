@@ -9,6 +9,11 @@ stext_runtime() {
 	awk '$3 == "_stext" { print $1; exit }' /proc/kallsyms
 }
 
+# offset_of   the number on the "KASLR Offset:" line of the program's output
+offset_of() {
+	sed -n 's/^KASLR Offset: \(0x[0-9a-f]*\).*/\1/p'
+}
+
 # as_nobody <command>   run a command as the unprivileged user
 as_nobody() {
 	su nobody -s /bin/sh -c "$1"
@@ -20,8 +25,10 @@ default)
 	is $? 0 "the program exits 0 as root"
 	echo "$OUT" | sed 's/^/    /'
 	WANT=$(printf '0x%x' $((0x$(stext_runtime) - 0x$(awk '$3 == "_stext" { print $1 }' $MAP))))
-	is "$(echo "$OUT" | tail -n 1)" "KASLR Offset: $WANT" "the offset equals kallsyms _stext minus System.map _stext"
-	is "$(./kernel_address | tail -n 1)" "KASLR Offset: $WANT" "the built-in x86_64 link address gives the same offset"
+	# KASLR picks offset 0 now and then. The program then adds a remark to the line, so only
+	# the number is compared.
+	is "$(echo "$OUT" | offset_of)" "$WANT" "the offset equals kallsyms _stext minus System.map _stext"
+	is "$(./kernel_address | offset_of)" "$WANT" "the built-in x86_64 link address gives the same offset"
 	check "the offset is a multiple of 2 MiB, the alignment of the kernel image" [ $((WANT & 0x1fffff)) -eq 0 ]
 	check "the offset is below 1 GiB, the size of the kernel image area" [ $((WANT)) -lt $((0x40000000)) ]
 
@@ -53,7 +60,7 @@ kaslr-on)
 	# The kernel prints its own offset when it panics. Read ours first, then make it panic.
 	OUT=$(./kernel_address -m $MAP)
 	echo "$OUT" | sed 's/^/    /'
-	OFFSET=$(echo "$OUT" | sed -n 's/^KASLR Offset: \(0x[0-9a-f]*\).*/\1/p')
+	OFFSET=$(echo "$OUT" | offset_of)
 	LINK=$(echo "$OUT" | sed -n 's/^_stext at link time: \(0x[0-9a-f]*\).*/\1/p')
 	dmesg -n 8
 	expect_later "Kernel Offset: $OFFSET from $LINK"
