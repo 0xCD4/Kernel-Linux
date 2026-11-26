@@ -127,7 +127,7 @@ err_chrdev:
 static void __exit ioctl_driver_exit(void)
 {
 	device_destroy(ioctl_class, MKDEV(major_num, 0));
-	/* class_destroy() unregisters the class. Calling class_unregister() too would do it twice. */
+	/* class_destroy() unregisters the class. A class_unregister() before it does that twice. */
 	class_destroy(ioctl_class);
 	unregister_chrdev(major_num, DEVICE_NAME);
 	pr_info("unloaded\n");
