@@ -28,7 +28,7 @@ mode=0x39a
 
 # picture <name> <flavour> <scenario> <steps> <text in the serial log that ends the wait> [cmdline]
 picture() {
-	local name=$1 flavour=$2 scenario=$3 steps=$4 until=$5 extra=${6:-}
+	local name=$1 flavour=$2 scenario=$3 steps=$4 marker=$5 extra=${6:-}
 	local kdir image theme log pid waited
 	[ "$only" = "  " ] || [[ $only == *" $name "* ]] || return 0
 	kdir=$(build_dir "$ver" "$flavour")
@@ -46,12 +46,12 @@ picture() {
 			-display none -monitor none -serial "file:$log" -qmp "unix:$sock,server,nowait" -no-reboot < /dev/null &
 		pid=$!
 		waited=0
-		until grep -qF -- "$until" "$log" 2>/dev/null; do
+		until grep -qF -- "$marker" "$log" 2>/dev/null; do
 			sleep 1
 			waited=$((waited + 1))
 			if [ "$waited" -gt 600 ] || ! kill -0 "$pid" 2>/dev/null; then
 				kill "$pid" 2>/dev/null || true
-				die "$name ($theme): \"$until\" never appeared in $log"
+				die "$name ($theme): \"$marker\" never appeared in $log"
 			fi
 		done
 		sleep 2

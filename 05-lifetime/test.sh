@@ -55,7 +55,7 @@ stale-timer)
 	expect_later "[last unloaded: lifetime"
 	expect_later "Kernel panic - not syncing: Fatal exception in interrupt"
 	rmmod lifetime
-	# The timer is due within a tenth of a second and its function is no longer there.
+	# The timer is due within a tenth of a second. Its timer_list and its function are freed.
 	sleep 2
 	t_fail "the kernel survived a timer whose function was removed"
 	;;

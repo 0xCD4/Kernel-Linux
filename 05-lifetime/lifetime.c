@@ -10,7 +10,8 @@
  *                  user of the module, rmmod succeeds, and the file keeps a pointer to the
  *                  freed file_operations.
  *   stop_timer=0   the exit function does not stop the timer that the init function started.
- *                  The timer fires again after rmmod and calls a function that is gone.
+ *                  The timer stays queued after rmmod, while its timer_list and its function
+ *                  are in memory that has been freed.
  *
  * With the defaults (both 1) the module is correct. Reading /dev/lifetime returns the number
  * of timer ticks so far.
