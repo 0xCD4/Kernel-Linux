@@ -1,0 +1,18 @@
+# One boot per line. Read by lab/run.sh.
+#
+# name      scenario name, handed to every test.sh as its first argument
+# steps     "all" or a comma separated list of step directories
+# flavor    kernel flavor built by lab/kernel.sh, "-" for the plain one
+# end       done    the guest must finish and the kernel log must hold no bug report
+#           report  the guest must finish; a bug report in the log is what the scenario is after
+#           panic   the kernel must panic before the guest finishes
+# cmdline   extra kernel command line, "-" for none
+#
+# A scenario whose kernel flavor has not been built is listed as "NOT RUN".
+#
+# name          steps         flavor  end     cmdline
+default         all           -       done    -
+kaslr-on        04-kaslr      -       panic   -
+kaslr-off       04-kaslr      -       panic   nokaslr
+default         all           debug   done    -
+default         all           kcsan   done    -

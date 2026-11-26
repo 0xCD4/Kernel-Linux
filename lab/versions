@@ -1,0 +1,7 @@
+# Kernel releases the lab is run against. The first one is the default for "make test".
+6.18.65
+7.3.6
+6.12.119
+6.6.163
+6.1.193
+5.15.226
