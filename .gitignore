@@ -13,6 +13,8 @@ modules.order
 03-ioctl/test_ioctl
 03-ioctl/ioctl32
 04-kaslr/kernel_address
+07-abi/abi64
+07-abi/abi32
 
 # Kernels, guests and logs of the lab
 .cache/
