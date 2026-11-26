@@ -1,0 +1,102 @@
+The tests of this version, run against the sources as first published (commit b9fb20c), on Linux 6.18.65.
+Replaced files: 02-chardev/simple_char_driver.c, 03-ioctl/ioctl_driver.c, 04-kaslr/kernel_address.c.
+Each step was booted on its own, because the first two leave the guest hanging until the time limit of 90 seconds.
+A failing check is the expected result here.
+
+===== step 02 on the plain kernel
+
+scenario default
+  not ok - host: QEMU finished within 90 seconds
+  ok - 02-chardev: insmod succeeds
+  ok - 02-chardev: register_chrdev alone creates no node in /dev
+  ok - 02-chardev: the major number is listed in /proc/devices
+  ok - 02-chardev: a read returns what was written
+  ok - 02-chardev: opening with O_TRUNC drops the old content
+  not ok - 02-chardev: opening with O_APPEND adds to the end (got ' and more', want 'short and more')
+  not ok - 02-chardev: a write split into three calls keeps every byte (got 'ijkl', want 'abcdefghijkl')
+  not ok - 02-chardev: a read at an offset returns the bytes at that offset (got 'l', want 'defg')
+  not ok - 02-chardev: a read in pieces of five bytes returns everything once (got 'ijkl', want 'abcdefghijkl')
+  not ok - 02-chardev: the device holds exactly its 100 bytes after a 150 byte write (got '50', want '100')
+  not ok - 02-chardev: the bytes that did not fit are refused with ENOSPC
+  ok - 02-chardev: all 100 kept bytes are the ones that were written
+  not ok - 02-chardev: no read saw a half written line while another CPU was writing (got '1', want '0')
+  ok - host: the guest booted and started the tests
+  not ok - host: the guest ran to the end and powered off
+
+linux-6.18.65: 7 passed, 9 failed
+
+===== step 02 on the KCSAN kernel
+
+scenario default (kernel flavour: kcsan)
+  not ok - host: QEMU finished within 90 seconds
+  ok - 02-chardev: insmod succeeds
+  ok - 02-chardev: register_chrdev alone creates no node in /dev
+  ok - 02-chardev: the major number is listed in /proc/devices
+  ok - 02-chardev: a read returns what was written
+  ok - 02-chardev: opening with O_TRUNC drops the old content
+  not ok - 02-chardev: opening with O_APPEND adds to the end (got ' and more', want 'short and more')
+  not ok - 02-chardev: a write split into three calls keeps every byte (got 'ijkl', want 'abcdefghijkl')
+  not ok - 02-chardev: a read at an offset returns the bytes at that offset (got 'l', want 'defg')
+  not ok - 02-chardev: a read in pieces of five bytes returns everything once (got 'ijkl', want 'abcdefghijkl')
+  not ok - 02-chardev: the device holds exactly its 100 bytes after a 150 byte write (got '50', want '100')
+  not ok - 02-chardev: the bytes that did not fit are refused with ENOSPC
+  ok - 02-chardev: all 100 kept bytes are the ones that were written
+  not ok - 02-chardev: no read saw a half written line while another CPU was writing (got '1', want '0')
+  ok - host: the guest booted and started the tests
+  not ok - host: the guest ran to the end and powered off
+
+linux-6.18.65: 7 passed, 9 failed
+
+===== step 03 on the plain kernel
+
+scenario default
+  not ok - host: QEMU finished within 90 seconds
+  ok - 03-ioctl: insmod succeeds
+  ok - 03-ioctl: device_create made /dev/ioctl_dev appear without mknod
+  ok - 03-ioctl: the class is visible in /sys/class
+  not ok - 03-ioctl: a 64-bit caller reads back the value it wrote (got '', want 'Value received from driver: 1234')
+  not ok - 03-ioctl: a negative value survives the round trip (got '', want 'Value received from driver: -77')
+  not ok - 03-ioctl: the interactive prompt still works (got 'Enter the value to send: ', want 'Enter the value to send: Value received from driver: 55')
+  not ok - 03-ioctl: a command the driver does not have fails with ENOTTY (got '1', want '0')
+  not ok - 03-ioctl: a pointer the kernel cannot read fails with EFAULT (got '1', want '0')
+  ok - 03-ioctl: the 32-bit and the 64-bit caller compute the same command numbers
+  not ok - 03-ioctl: the 32-bit caller reads back the value it wrote (got '1', want '0')
+  not ok - 03-ioctl: the driver saw the value the 32-bit caller sent
+  ok - host: the guest booted and started the tests
+  not ok - host: the guest ran to the end and powered off
+
+linux-6.18.65: 5 passed, 9 failed
+
+===== step 04 on the plain kernel
+
+scenario default
+  ok - 04-kaslr: the program exits 0 as root
+  ok - 04-kaslr: the offset equals kallsyms _stext minus System.map _stext
+  ok - 04-kaslr: the built-in x86_64 link address gives the same offset
+  ok - 04-kaslr: the offset is a multiple of 2 MiB, the alignment of the kernel image
+  ok - 04-kaslr: the offset is below 1 GiB, the size of the kernel image area
+  ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=2: the address is shown for root
+  ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=2: the address is hidden for nobody
+  ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=1: the address is shown for nobody
+  ok - 04-kaslr: kptr_restrict=1 perf_event_paranoid=2: the address is shown for root
+  ok - 04-kaslr: kptr_restrict=1 perf_event_paranoid=1: the address is hidden for nobody
+  ok - 04-kaslr: kptr_restrict=2 perf_event_paranoid=2: the address is hidden for root
+  ok - 04-kaslr: kptr_restrict=2 perf_event_paranoid=1: the address is hidden for nobody
+  not ok - 04-kaslr: the program exits 2 when the addresses are hidden from it (got '1', want '2')
+  not ok - 04-kaslr: and says why
+  not ok - 04-kaslr: with kptr_restrict=2 it exits 2 even as root (got '0', want '2')
+  ok - host: the guest booted and started the tests
+  ok - host: the guest ran to the end and powered off
+
+linux-6.18.65: 14 passed, 3 failed
+
+===== step 04 on the plain kernel, booted with nokaslr
+
+scenario kaslr-off
+  ok - 04-kaslr: the program exits 0 when KASLR is off
+  not ok - 04-kaslr: the offset is 0 under nokaslr (got '', want 'KASLR Offset: 0x0 (the kernel runs at its link address)')
+  ok - host: the log then says "Kernel Offset: disabled"
+  ok - host: the guest booted and started the tests
+  ok - host: the kernel panicked before the guest finished, as this scenario intends
+
+linux-6.18.65: 4 passed, 1 failed

@@ -1,0 +1,137 @@
+KL-START scenario=default kernel=6.18.65
+[   13.921956] hello_world: loading out-of-tree module taints kernel.
+KL: ok - 01-hello: insmod succeeds
+KL: ok - 01-hello: the kernel log has the greeting
+KL: ok - 01-hello: the module is listed in /proc/modules
+KL: ok - 01-hello: the parameter is readable in sysfs
+KL: ok - 01-hello: loading it set the out-of-tree taint flag
+KL: ok - 01-hello: rmmod succeeds
+KL: ok - 01-hello: the kernel log has the farewell
+KL: ok - 01-hello: the module is gone from /proc/modules
+KL: ok - 01-hello: a parameter given to insmod reaches the module
+KL: ok - 02-chardev: insmod succeeds
+KL: ok - 02-chardev: register_chrdev alone creates no node in /dev
+KL: ok - 02-chardev: the major number is listed in /proc/devices
+KL: ok - 02-chardev: a read returns what was written
+KL: ok - 02-chardev: opening with O_TRUNC drops the old content
+KL: ok - 02-chardev: opening with O_APPEND adds to the end
+KL: ok - 02-chardev: a write split into three calls keeps every byte
+KL: ok - 02-chardev: a read at an offset returns the bytes at that offset
+KL: ok - 02-chardev: a read in pieces of five bytes returns everything once
+KL: ok - 02-chardev: the device holds exactly its 100 bytes after a 150 byte write
+KL: ok - 02-chardev: the bytes that did not fit are refused with ENOSPC
+KL: ok - 02-chardev: all 100 kept bytes are the ones that were written
+    hammer: 266216 reads, 0 torn
+KL: ok - 02-chardev: no read saw a half written line while another CPU was writing
+KL: ok - 02-chardev: rmmod is refused while the device is open
+KL: ok - 02-chardev: the module is still loaded after the refused rmmod
+KL: ok - 02-chardev: rmmod succeeds once the device is closed
+KL: ok - 02-chardev: the major number is gone from /proc/devices
+KL: ok - 03-ioctl: insmod succeeds
+KL: ok - 03-ioctl: device_create made /dev/ioctl_dev appear without mknod
+KL: ok - 03-ioctl: the class is visible in /sys/class
+KL: ok - 03-ioctl: a 64-bit caller reads back the value it wrote
+KL: ok - 03-ioctl: a negative value survives the round trip
+KL: ok - 03-ioctl: the interactive prompt still works
+KL: ok - 03-ioctl: a command the driver does not have fails with ENOTTY
+KL: ok - 03-ioctl: a pointer the kernel cannot read fails with EFAULT
+    ioctl32: pointer size 4, WR_VALUE 0x40046161, RD_VALUE 0x80046162
+    ioctl32: ioctl(WR_VALUE) returned 0
+    ioctl32: ioctl(RD_VALUE) returned 0, value -4321
+    test_ioctl: pointer size 8, WR_VALUE 0x40046161, RD_VALUE 0x80046162
+KL: ok - 03-ioctl: the 32-bit and the 64-bit caller compute the same command numbers
+KL: ok - 03-ioctl: the 32-bit caller reads back the value it wrote
+KL: ok - 03-ioctl: the driver saw the value the 32-bit caller sent
+KL: ok - 03-ioctl: rmmod is refused while the device is open
+KL: ok - 03-ioctl: rmmod succeeds once the device is closed
+KL: ok - 03-ioctl: /dev/ioctl_dev is gone
+KL: ok - 03-ioctl: the class is gone from /sys/class
+KL: ok - 03-ioctl: the module loads and unloads a second time
+KL: ok - 04-kaslr: the program exits 0 as root
+    _stext at run time:  0xffffffff8a400000 (/proc/kallsyms)
+    _stext at link time: 0xffffffff81000000 (/kl/System.map)
+    KASLR Offset: 0x9400000
+KL: ok - 04-kaslr: the offset equals kallsyms _stext minus System.map _stext
+KL: ok - 04-kaslr: the built-in x86_64 link address gives the same offset
+KL: ok - 04-kaslr: the offset is a multiple of 2 MiB, the alignment of the kernel image
+KL: ok - 04-kaslr: the offset is below 1 GiB, the size of the kernel image area
+    kptr_restrict perf_event_paranoid user   _stext in /proc/kallsyms
+    0             2                   root ffffffff8a400000
+KL: ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=2: the address is shown for root
+    0             2                   nobody 0000000000000000
+KL: ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=2: the address is hidden for nobody
+    0             1                   nobody ffffffff8a400000
+KL: ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=1: the address is shown for nobody
+    1             2                   root ffffffff8a400000
+KL: ok - 04-kaslr: kptr_restrict=1 perf_event_paranoid=2: the address is shown for root
+    1             1                   nobody 0000000000000000
+KL: ok - 04-kaslr: kptr_restrict=1 perf_event_paranoid=1: the address is hidden for nobody
+    2             2                   root 0000000000000000
+KL: ok - 04-kaslr: kptr_restrict=2 perf_event_paranoid=2: the address is hidden for root
+    2             1                   nobody 0000000000000000
+KL: ok - 04-kaslr: kptr_restrict=2 perf_event_paranoid=1: the address is hidden for nobody
+KL: ok - 04-kaslr: the program exits 2 when the addresses are hidden from it
+KL: ok - 04-kaslr: and says why
+KL: ok - 04-kaslr: with kptr_restrict=2 it exits 2 even as root
+KL: ok - 05-lifetime: insmod succeeds
+KL: ok - 05-lifetime: nobody uses the module yet: reference count 0
+KL: ok - 05-lifetime: an open file holds one reference
+KL: ok - 05-lifetime: rmmod is refused while the file is open
+KL: ok - 05-lifetime: closing the file drops the reference
+KL: ok - 05-lifetime: the timer has been ticking for a second
+KL: ok - 05-lifetime: rmmod succeeds once the file is closed
+KL: ok - 05-lifetime: the module is gone
+KL: ok - 06-race: the guest has two CPUs
+KL: ok - 06-race: insmod succeeds
+KL: ok - 06-race: with the mutex, two writers of 1048576 bytes each count 2097152
+KL: ok - 06-race: rmmod succeeds
+KL-DMESG-BEGIN
+[   13.413519] Run /init as init process
+[   13.413734]   with arguments:
+[   13.413793]     /init
+[   13.413841]   with environment:
+[   13.413889]     HOME=/
+[   13.413929]     TERM=linux
+[   13.605720] mount (74) used greatest stack depth: 13384 bytes left
+[   13.921956] hello_world: loading out-of-tree module taints kernel.
+[   13.937607] hello_world: Hello, World!
+[   13.945857] insmod (83) used greatest stack depth: 13336 bytes left
+[   14.009866] dmesg (84) used greatest stack depth: 12424 bytes left
+[   14.148706] hello_world: Goodbye!
+[   14.285875] hello_world: Hello, QEMU!
+[   14.351243] hello_world: Goodbye!
+[   14.434024] simple_char_driver: loaded with major number 248
+[   16.988766] simple_char_driver: unloaded
+[   17.107156] ioctl_driver: /dev/ioctl_dev is ready, major number 248
+[   17.155052] ioctl_driver: device opened
+[   17.155893] ioctl_driver: wrote value 1234
+[   17.156097] ioctl_driver: read value 1234
+[   17.158479] ioctl_driver: device closed
+[   17.186489] ioctl_driver: device opened
+[   17.186764] ioctl_driver: wrote value -77
+[   17.186938] ioctl_driver: read value -77
+[   17.188533] ioctl_driver: device closed
+[   17.229523] ioctl_driver: device opened
+[   17.232817] ioctl_driver: wrote value 55
+[   17.232979] ioctl_driver: read value 55
+[   17.233474] ioctl_driver: device closed
+[   17.268452] ioctl_driver: device opened
+[   17.277647] ioctl_driver: device closed
+[   17.297956] ioctl_driver: device opened
+[   17.301641] ioctl_driver: device closed
+[   17.332578] ioctl_driver: device opened
+[   17.333480] ioctl_driver: wrote value -4321
+[   17.334445] ioctl_driver: read value -4321
+[   17.336195] ioctl_driver: device closed
+[   17.540751] ioctl_driver: device opened
+[   17.570684] ioctl_driver: device closed
+[   17.625078] ioctl_driver: unloaded
+[   17.689070] ioctl_driver: /dev/ioctl_dev is ready, major number 248
+[   17.704582] ioctl_driver: unloaded
+[   18.793638] lifetime: loaded, keep_owner=1 stop_timer=1
+[   20.012941] lifetime: unloaded
+[   21.231696] race: loaded, locked=1
+[   21.594818] race: unloaded, counter=2097152
+KL-DMESG-END
+KL-DONE
+[   21.734510] reboot: Power down

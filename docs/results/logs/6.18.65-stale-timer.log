@@ -1,0 +1,73 @@
+KL-START scenario=stale-timer kernel=6.18.65
+[    2.482213] lifetime: loading out-of-tree module taints kernel.
+KL-EXPECT [last unloaded: lifetime
+KL-EXPECT Kernel panic - not syncing: Fatal exception in interrupt
+[    3.524062] lifetime: unloaded
+[    3.635114] BUG: unable to handle page fault for address: ffffffffc03be1c8
+[    3.635793] #PF: supervisor write access in kernel mode
+[    3.635913] #PF: error_code(0x0002) - not-present page
+[    3.636126] PGD 2f830067 P4D 2f831067 PUD 2f833067 PMD 1cec067 PTE 0
+[    3.636696] Oops: Oops: 0002 [#1] SMP NOPTI
+[    3.637645] CPU: 0 UID: 0 PID: 0 Comm: swapper/0 Tainted: G           O        6.18.65 #1 PREEMPT(voluntary) 
+[    3.638052] Tainted: [O]=OOT_MODULE
+[    3.638159] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+[    3.638459] RIP: 0010:__run_timers+0xd5/0x280
+[    3.638972] Code: 8d 4f 28 89 c1 83 e1 3f 01 d1 89 c9 49 0f b3 09 73 2a 48 8b 5c 24 08 4c 8d 56 08 48 8d 3c cb 48 8b 0f 48 89 0e 48 85 c9 74 04 <48> 89 71 08 48 c7 07 00 00 00 00 41 83 c4 01 4c 89 d6 a8 07 75 0f
+[    3.639356] RSP: 0018:ff44f1a540003dd0 EFLAGS: 00010086
+[    3.639473] RAX: 000000001fff6f32 RBX: ff1230c3beb197f0 RCX: ffffffffc03be1c0
+[    3.639571] RDX: 0000000000000040 RSI: ff44f1a540003df0 RDI: ff1230c3beb19b80
+[    3.639676] RBP: dead000000000122 R08: ff1230c3beb1c320 R09: ff1230c3beb197a8
+[    3.639764] R10: ff44f1a540003df8 R11: ff44f1a540003ff8 R12: 0000000000000000
+[    3.639848] R13: ff1230c3beb1c320 R14: 0000000000000001 R15: ff1230c3beb19780
+[    3.639994] FS:  0000000000000000(0000) GS:ff1230c4350d2000(0000) knlGS:0000000000000000
+[    3.640095] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    3.640257] CR2: ffffffffc03be1c8 CR3: 0000000001d09000 CR4: 0000000000751ef0
+[    3.640417] PKRU: 55555554
+[    3.640641] Call Trace:
+[    3.641370]  <IRQ>
+[    3.641658]  timer_expire_remote+0x45/0x60
+[    3.641805]  tmigr_handle_remote_up+0x1ed/0x300
+[    3.641866]  ? __pfx_tmigr_handle_remote_up+0x10/0x10
+[    3.641920]  __walk_groups_from+0x1d/0x70
+[    3.641965]  tmigr_handle_remote+0x98/0xd0
+[    3.642012]  handle_softirqs+0xc3/0x270
+[    3.642060]  irq_exit_rcu+0x89/0xb0
+[    3.642100]  sysvec_apic_timer_interrupt+0x6b/0x80
+[    3.642274]  </IRQ>
+[    3.642311]  <TASK>
+[    3.642338]  asm_sysvec_apic_timer_interrupt+0x1a/0x20
+[    3.642496] RIP: 0010:pv_native_safe_halt+0xf/0x20
+[    3.642554] Code: e7 66 00 c3 cc cc cc cc 0f 1f 00 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 f3 0f 1e fa eb 07 0f 00 2d 55 9c 17 00 fb f4 <c3> cc cc cc cc 66 2e 0f 1f 84 00 00 00 00 00 66 90 90 90 90 90 90
+[    3.642731] RSP: 0018:ffffffff89003e80 EFLAGS: 00010216
+[    3.642806] RAX: ff1230c4350d2000 RBX: 0000000000000000 RCX: 0000000000000000
+[    3.642870] RDX: 4000000000000000 RSI: 0000000000000000 RDI: 0000000000003c3c
+[    3.642929] RBP: ffffffff8900c940 R08: 0000000000003c3c R09: ff1230c3bea24bd0
+[    3.642988] R10: ff1230c3bea1bc80 R11: 0000000000000001 R12: 0000000000000000
+[    3.643046] R13: 0000000000000000 R14: 0000000000000000 R15: 0000000000014770
+[    3.643140]  default_idle+0x9/0x10
+[    3.643364]  default_idle_call+0x2a/0xf0
+[    3.643497]  do_idle+0x24b/0x290
+[    3.643592]  cpu_startup_entry+0x24/0x30
+[    3.643672]  rest_init+0xbc/0xc0
+[    3.643747]  start_kernel+0x70f/0x710
+[    3.643938]  x86_64_start_reservations+0x24/0x30
+[    3.644040]  x86_64_start_kernel+0xc8/0xd0
+[    3.644125]  common_startup_64+0x13e/0x148
+[    3.644294]  </TASK>
+[    3.644461] Modules linked in: [last unloaded: lifetime(O)]
+[    3.645042] CR2: ffffffffc03be1c8
+[    3.645813] ---[ end trace 0000000000000000 ]---
+[    3.646129] RIP: 0010:__run_timers+0xd5/0x280
+[    3.646251] Code: 8d 4f 28 89 c1 83 e1 3f 01 d1 89 c9 49 0f b3 09 73 2a 48 8b 5c 24 08 4c 8d 56 08 48 8d 3c cb 48 8b 0f 48 89 0e 48 85 c9 74 04 <48> 89 71 08 48 c7 07 00 00 00 00 41 83 c4 01 4c 89 d6 a8 07 75 0f
+[    3.646571] RSP: 0018:ff44f1a540003dd0 EFLAGS: 00010086
+[    3.646686] RAX: 000000001fff6f32 RBX: ff1230c3beb197f0 RCX: ffffffffc03be1c0
+[    3.646850] RDX: 0000000000000040 RSI: ff44f1a540003df0 RDI: ff1230c3beb19b80
+[    3.646991] RBP: dead000000000122 R08: ff1230c3beb1c320 R09: ff1230c3beb197a8
+[    3.647122] R10: ff44f1a540003df8 R11: ff44f1a540003ff8 R12: 0000000000000000
+[    3.647271] R13: ff1230c3beb1c320 R14: 0000000000000001 R15: ff1230c3beb19780
+[    3.647393] FS:  0000000000000000(0000) GS:ff1230c4350d2000(0000) knlGS:0000000000000000
+[    3.647531] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    3.647627] CR2: ffffffffc03be1c8 CR3: 0000000001d09000 CR4: 0000000000751ef0
+[    3.647743] PKRU: 55555554
+[    3.648077] Kernel panic - not syncing: Fatal exception in interrupt
+[    3.649743] Kernel Offset: 0x6a00000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)

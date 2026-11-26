@@ -1,0 +1,257 @@
+linux-6.6.163, QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3), accel=tcg, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+
+scenario default
+  ok - 01-hello: insmod succeeds
+  ok - 01-hello: the kernel log has the greeting
+  ok - 01-hello: the module is listed in /proc/modules
+  ok - 01-hello: the parameter is readable in sysfs
+  ok - 01-hello: loading it set the out-of-tree taint flag
+  ok - 01-hello: rmmod succeeds
+  ok - 01-hello: the kernel log has the farewell
+  ok - 01-hello: the module is gone from /proc/modules
+  ok - 01-hello: a parameter given to insmod reaches the module
+  ok - 02-chardev: insmod succeeds
+  ok - 02-chardev: register_chrdev alone creates no node in /dev
+  ok - 02-chardev: the major number is listed in /proc/devices
+  ok - 02-chardev: a read returns what was written
+  ok - 02-chardev: opening with O_TRUNC drops the old content
+  ok - 02-chardev: opening with O_APPEND adds to the end
+  ok - 02-chardev: a write split into three calls keeps every byte
+  ok - 02-chardev: a read at an offset returns the bytes at that offset
+  ok - 02-chardev: a read in pieces of five bytes returns everything once
+  ok - 02-chardev: the device holds exactly its 100 bytes after a 150 byte write
+  ok - 02-chardev: the bytes that did not fit are refused with ENOSPC
+  ok - 02-chardev: all 100 kept bytes are the ones that were written
+  ok - 02-chardev: no read saw a half written line while another CPU was writing
+  ok - 02-chardev: rmmod is refused while the device is open
+  ok - 02-chardev: the module is still loaded after the refused rmmod
+  ok - 02-chardev: rmmod succeeds once the device is closed
+  ok - 02-chardev: the major number is gone from /proc/devices
+  ok - 03-ioctl: insmod succeeds
+  ok - 03-ioctl: device_create made /dev/ioctl_dev appear without mknod
+  ok - 03-ioctl: the class is visible in /sys/class
+  ok - 03-ioctl: a 64-bit caller reads back the value it wrote
+  ok - 03-ioctl: a negative value survives the round trip
+  ok - 03-ioctl: the interactive prompt still works
+  ok - 03-ioctl: a command the driver does not have fails with ENOTTY
+  ok - 03-ioctl: a pointer the kernel cannot read fails with EFAULT
+  ok - 03-ioctl: the 32-bit and the 64-bit caller compute the same command numbers
+  ok - 03-ioctl: the 32-bit caller reads back the value it wrote
+  ok - 03-ioctl: the driver saw the value the 32-bit caller sent
+  ok - 03-ioctl: rmmod is refused while the device is open
+  ok - 03-ioctl: rmmod succeeds once the device is closed
+  ok - 03-ioctl: /dev/ioctl_dev is gone
+  ok - 03-ioctl: the class is gone from /sys/class
+  ok - 03-ioctl: the module loads and unloads a second time
+  ok - 04-kaslr: the program exits 0 as root
+  ok - 04-kaslr: the offset equals kallsyms _stext minus System.map _stext
+  ok - 04-kaslr: the built-in x86_64 link address gives the same offset
+  ok - 04-kaslr: the offset is a multiple of 2 MiB, the alignment of the kernel image
+  ok - 04-kaslr: the offset is below 1 GiB, the size of the kernel image area
+  ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=2: the address is shown for root
+  ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=2: the address is hidden for nobody
+  ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=1: the address is shown for nobody
+  ok - 04-kaslr: kptr_restrict=1 perf_event_paranoid=2: the address is shown for root
+  ok - 04-kaslr: kptr_restrict=1 perf_event_paranoid=1: the address is hidden for nobody
+  ok - 04-kaslr: kptr_restrict=2 perf_event_paranoid=2: the address is hidden for root
+  ok - 04-kaslr: kptr_restrict=2 perf_event_paranoid=1: the address is hidden for nobody
+  ok - 04-kaslr: the program exits 2 when the addresses are hidden from it
+  ok - 04-kaslr: and says why
+  ok - 04-kaslr: with kptr_restrict=2 it exits 2 even as root
+  ok - 05-lifetime: insmod succeeds
+  ok - 05-lifetime: nobody uses the module yet: reference count 0
+  ok - 05-lifetime: an open file holds one reference
+  ok - 05-lifetime: rmmod is refused while the file is open
+  ok - 05-lifetime: closing the file drops the reference
+  ok - 05-lifetime: the timer has been ticking for a second
+  ok - 05-lifetime: rmmod succeeds once the file is closed
+  ok - 05-lifetime: the module is gone
+  ok - 06-race: the guest has two CPUs
+  ok - 06-race: insmod succeeds
+  ok - 06-race: with the mutex, two writers of 1048576 bytes each count 2097152
+  ok - 06-race: rmmod succeeds
+  ok - host: the guest booted and started the tests
+  ok - host: the guest ran to the end and powered off
+  ok - host: the kernel log has no bug report
+
+scenario kaslr-on
+  ok - host: the log then says "Kernel Offset: 0xd400000 from 0xffffffff81000000"
+  ok - host: the guest booted and started the tests
+  ok - host: the kernel panicked before the guest finished, as this scenario intends
+
+scenario kaslr-off
+  ok - 04-kaslr: the program exits 0 when KASLR is off
+  ok - 04-kaslr: the offset is 0 under nokaslr
+  ok - host: the log then says "Kernel Offset: disabled"
+  ok - host: the guest booted and started the tests
+  ok - host: the kernel panicked before the guest finished, as this scenario intends
+
+scenario stale-file
+  ok - 05-lifetime: without .owner an open file does not raise the reference count
+  ok - 05-lifetime: rmmod succeeds although another process has the file open
+  ok - host: the log then says "BUG: unable to handle page fault"
+  ok - host: the log then says "[last unloaded: lifetime"
+  ok - host: the guest booted and started the tests
+  ok - host: the kernel panicked before the guest finished, as this scenario intends
+
+scenario stale-timer
+  ok - host: the log then says "[last unloaded: lifetime"
+  ok - host: the log then says "Kernel panic - not syncing: Fatal exception in interrupt"
+  ok - host: the guest booted and started the tests
+  ok - host: the kernel panicked before the guest finished, as this scenario intends
+
+scenario default (kernel flavour: debug)
+  ok - 01-hello: insmod succeeds
+  ok - 01-hello: the kernel log has the greeting
+  ok - 01-hello: the module is listed in /proc/modules
+  ok - 01-hello: the parameter is readable in sysfs
+  ok - 01-hello: loading it set the out-of-tree taint flag
+  ok - 01-hello: rmmod succeeds
+  ok - 01-hello: the kernel log has the farewell
+  ok - 01-hello: the module is gone from /proc/modules
+  ok - 01-hello: a parameter given to insmod reaches the module
+  ok - 02-chardev: insmod succeeds
+  ok - 02-chardev: register_chrdev alone creates no node in /dev
+  ok - 02-chardev: the major number is listed in /proc/devices
+  ok - 02-chardev: a read returns what was written
+  ok - 02-chardev: opening with O_TRUNC drops the old content
+  ok - 02-chardev: opening with O_APPEND adds to the end
+  ok - 02-chardev: a write split into three calls keeps every byte
+  ok - 02-chardev: a read at an offset returns the bytes at that offset
+  ok - 02-chardev: a read in pieces of five bytes returns everything once
+  ok - 02-chardev: the device holds exactly its 100 bytes after a 150 byte write
+  ok - 02-chardev: the bytes that did not fit are refused with ENOSPC
+  ok - 02-chardev: all 100 kept bytes are the ones that were written
+  ok - 02-chardev: no read saw a half written line while another CPU was writing
+  ok - 02-chardev: rmmod is refused while the device is open
+  ok - 02-chardev: the module is still loaded after the refused rmmod
+  ok - 02-chardev: rmmod succeeds once the device is closed
+  ok - 02-chardev: the major number is gone from /proc/devices
+  ok - 03-ioctl: insmod succeeds
+  ok - 03-ioctl: device_create made /dev/ioctl_dev appear without mknod
+  ok - 03-ioctl: the class is visible in /sys/class
+  ok - 03-ioctl: a 64-bit caller reads back the value it wrote
+  ok - 03-ioctl: a negative value survives the round trip
+  ok - 03-ioctl: the interactive prompt still works
+  ok - 03-ioctl: a command the driver does not have fails with ENOTTY
+  ok - 03-ioctl: a pointer the kernel cannot read fails with EFAULT
+  ok - 03-ioctl: the 32-bit and the 64-bit caller compute the same command numbers
+  ok - 03-ioctl: the 32-bit caller reads back the value it wrote
+  ok - 03-ioctl: the driver saw the value the 32-bit caller sent
+  ok - 03-ioctl: rmmod is refused while the device is open
+  ok - 03-ioctl: rmmod succeeds once the device is closed
+  ok - 03-ioctl: /dev/ioctl_dev is gone
+  ok - 03-ioctl: the class is gone from /sys/class
+  ok - 03-ioctl: the module loads and unloads a second time
+  ok - 04-kaslr: the program exits 0 as root
+  ok - 04-kaslr: the offset equals kallsyms _stext minus System.map _stext
+  ok - 04-kaslr: the built-in x86_64 link address gives the same offset
+  ok - 04-kaslr: the offset is a multiple of 2 MiB, the alignment of the kernel image
+  ok - 04-kaslr: the offset is below 1 GiB, the size of the kernel image area
+  ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=2: the address is shown for root
+  ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=2: the address is hidden for nobody
+  ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=1: the address is shown for nobody
+  ok - 04-kaslr: kptr_restrict=1 perf_event_paranoid=2: the address is shown for root
+  ok - 04-kaslr: kptr_restrict=1 perf_event_paranoid=1: the address is hidden for nobody
+  ok - 04-kaslr: kptr_restrict=2 perf_event_paranoid=2: the address is hidden for root
+  ok - 04-kaslr: kptr_restrict=2 perf_event_paranoid=1: the address is hidden for nobody
+  ok - 04-kaslr: the program exits 2 when the addresses are hidden from it
+  ok - 04-kaslr: and says why
+  ok - 04-kaslr: with kptr_restrict=2 it exits 2 even as root
+  ok - 05-lifetime: insmod succeeds
+  ok - 05-lifetime: nobody uses the module yet: reference count 0
+  ok - 05-lifetime: an open file holds one reference
+  ok - 05-lifetime: rmmod is refused while the file is open
+  ok - 05-lifetime: closing the file drops the reference
+  ok - 05-lifetime: the timer has been ticking for a second
+  ok - 05-lifetime: rmmod succeeds once the file is closed
+  ok - 05-lifetime: the module is gone
+  ok - 06-race: the guest has two CPUs
+  ok - 06-race: insmod succeeds
+  ok - 06-race: with the mutex, two writers of 1048576 bytes each count 2097152
+  ok - 06-race: rmmod succeeds
+  ok - host: the guest booted and started the tests
+  ok - host: the guest ran to the end and powered off
+  ok - host: the kernel log has no bug report
+
+scenario default (kernel flavour: kcsan)
+  ok - 01-hello: insmod succeeds
+  ok - 01-hello: the kernel log has the greeting
+  ok - 01-hello: the module is listed in /proc/modules
+  ok - 01-hello: the parameter is readable in sysfs
+  ok - 01-hello: loading it set the out-of-tree taint flag
+  ok - 01-hello: rmmod succeeds
+  ok - 01-hello: the kernel log has the farewell
+  ok - 01-hello: the module is gone from /proc/modules
+  ok - 01-hello: a parameter given to insmod reaches the module
+  ok - 02-chardev: insmod succeeds
+  ok - 02-chardev: register_chrdev alone creates no node in /dev
+  ok - 02-chardev: the major number is listed in /proc/devices
+  ok - 02-chardev: a read returns what was written
+  ok - 02-chardev: opening with O_TRUNC drops the old content
+  ok - 02-chardev: opening with O_APPEND adds to the end
+  ok - 02-chardev: a write split into three calls keeps every byte
+  ok - 02-chardev: a read at an offset returns the bytes at that offset
+  ok - 02-chardev: a read in pieces of five bytes returns everything once
+  ok - 02-chardev: the device holds exactly its 100 bytes after a 150 byte write
+  ok - 02-chardev: the bytes that did not fit are refused with ENOSPC
+  ok - 02-chardev: all 100 kept bytes are the ones that were written
+  ok - 02-chardev: no read saw a half written line while another CPU was writing
+  ok - 02-chardev: rmmod is refused while the device is open
+  ok - 02-chardev: the module is still loaded after the refused rmmod
+  ok - 02-chardev: rmmod succeeds once the device is closed
+  ok - 02-chardev: the major number is gone from /proc/devices
+  ok - 03-ioctl: insmod succeeds
+  ok - 03-ioctl: device_create made /dev/ioctl_dev appear without mknod
+  ok - 03-ioctl: the class is visible in /sys/class
+  ok - 03-ioctl: a 64-bit caller reads back the value it wrote
+  ok - 03-ioctl: a negative value survives the round trip
+  ok - 03-ioctl: the interactive prompt still works
+  ok - 03-ioctl: a command the driver does not have fails with ENOTTY
+  ok - 03-ioctl: a pointer the kernel cannot read fails with EFAULT
+  ok - 03-ioctl: the 32-bit and the 64-bit caller compute the same command numbers
+  ok - 03-ioctl: the 32-bit caller reads back the value it wrote
+  ok - 03-ioctl: the driver saw the value the 32-bit caller sent
+  ok - 03-ioctl: rmmod is refused while the device is open
+  ok - 03-ioctl: rmmod succeeds once the device is closed
+  ok - 03-ioctl: /dev/ioctl_dev is gone
+  ok - 03-ioctl: the class is gone from /sys/class
+  ok - 03-ioctl: the module loads and unloads a second time
+  ok - 04-kaslr: the program exits 0 as root
+  ok - 04-kaslr: the offset equals kallsyms _stext minus System.map _stext
+  ok - 04-kaslr: the built-in x86_64 link address gives the same offset
+  ok - 04-kaslr: the offset is a multiple of 2 MiB, the alignment of the kernel image
+  ok - 04-kaslr: the offset is below 1 GiB, the size of the kernel image area
+  ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=2: the address is shown for root
+  ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=2: the address is hidden for nobody
+  ok - 04-kaslr: kptr_restrict=0 perf_event_paranoid=1: the address is shown for nobody
+  ok - 04-kaslr: kptr_restrict=1 perf_event_paranoid=2: the address is shown for root
+  ok - 04-kaslr: kptr_restrict=1 perf_event_paranoid=1: the address is hidden for nobody
+  ok - 04-kaslr: kptr_restrict=2 perf_event_paranoid=2: the address is hidden for root
+  ok - 04-kaslr: kptr_restrict=2 perf_event_paranoid=1: the address is hidden for nobody
+  ok - 04-kaslr: the program exits 2 when the addresses are hidden from it
+  ok - 04-kaslr: and says why
+  ok - 04-kaslr: with kptr_restrict=2 it exits 2 even as root
+  ok - 05-lifetime: insmod succeeds
+  ok - 05-lifetime: nobody uses the module yet: reference count 0
+  ok - 05-lifetime: an open file holds one reference
+  ok - 05-lifetime: rmmod is refused while the file is open
+  ok - 05-lifetime: closing the file drops the reference
+  ok - 05-lifetime: the timer has been ticking for a second
+  ok - 05-lifetime: rmmod succeeds once the file is closed
+  ok - 05-lifetime: the module is gone
+  ok - 06-race: the guest has two CPUs
+  ok - 06-race: insmod succeeds
+  ok - 06-race: with the mutex, two writers of 1048576 bytes each count 2097152
+  ok - 06-race: rmmod succeeds
+  ok - host: the guest booted and started the tests
+  ok - host: the guest ran to the end and powered off
+  ok - host: the kernel log has no bug report
+
+scenario race (kernel flavour: kcsan)
+  ok - 06-race: without the mutex some additions are lost
+  ok - host: the log then says "BUG: KCSAN: data-race in race_write"
+  ok - host: the guest booted and started the tests
+  ok - host: the guest ran to the end and powered off
+
+linux-6.6.163: 238 passed, 0 failed

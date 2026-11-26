@@ -1,0 +1,123 @@
+KL-START scenario=default kernel=6.18.65
+[    2.383082] ioctl_driver: loading out-of-tree module taints kernel.
+KL: ok - 03-ioctl: insmod succeeds
+KL: ok - 03-ioctl: device_create made /dev/ioctl_dev appear without mknod
+KL: ok - 03-ioctl: the class is visible in /sys/class
+IOCTL write failed: Invalid argument
+KL: not ok - 03-ioctl: a 64-bit caller reads back the value it wrote (got '', want 'Value received from driver: 1234')
+IOCTL write failed: Invalid argument
+KL: not ok - 03-ioctl: a negative value survives the round trip (got '', want 'Value received from driver: -77')
+IOCTL write failed: Invalid argument
+KL: not ok - 03-ioctl: the interactive prompt still works (got 'Enter the value to send: ', want 'Enter the value to send: Value received from driver: 55')
+KL: not ok - 03-ioctl: a command the driver does not have fails with ENOTTY (got '1', want '0')
+KL: not ok - 03-ioctl: a pointer the kernel cannot read fails with EFAULT (got '1', want '0')
+    ioctl32: pointer size 4, WR_VALUE 0x40046161, RD_VALUE 0x80046162
+    ioctl32: ioctl(WR_VALUE) returned -25
+    test_ioctl: pointer size 8, WR_VALUE 0x40046161, RD_VALUE 0x80046162
+KL: ok - 03-ioctl: the 32-bit and the 64-bit caller compute the same command numbers
+KL: not ok - 03-ioctl: the 32-bit caller reads back the value it wrote (got '1', want '0')
+KL: not ok - 03-ioctl: the driver saw the value the 32-bit caller sent
+[    2.565006] BUG: unable to handle page fault for address: ffffffffc03c80b0
+[    2.565418] #PF: supervisor read access in kernel mode
+[    2.565496] #PF: error_code(0x0000) - not-present page
+[    2.565614] PGD 11a30067 P4D 11a31067 PUD 11a33067 PMD 248a067 PTE 0
+[    2.565956] Oops: Oops: 0000 [#1] SMP NOPTI
+[    2.566555] CPU: 1 UID: 0 PID: 106 Comm: sh Tainted: G           O        6.18.65 #1 PREEMPT(voluntary) 
+[    2.566763] Tainted: [O]=OOT_MODULE
+[    2.566812] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+[    2.567004] RIP: 0010:filp_flush+0x22/0xa0
+[    2.567805] Code: 90 90 90 90 90 90 90 90 48 ba ff ff ff ff ff ff ff bf 53 48 89 fb 48 83 ec 10 48 8b 87 b0 00 00 00 48 39 c2 72 4a 48 8b 47 08 <48> 8b 40 70 48 85 c0 74 0d 48 89 34 24 e8 dc 57 98 00 48 8b 34 24
+[    2.568352] RSP: 0018:ff584f0e80263ef8 EFLAGS: 00010282
+[    2.568432] RAX: ffffffffc03c8040 RBX: ff191847c1970a80 RCX: ff191847c11af1a8
+[    2.568497] RDX: bfffffffffffffff RSI: ff191847c11af180 RDI: ff191847c1970a80
+[    2.568564] RBP: ff584f0e80263f48 R08: ff191847c11af218 R09: 0000000000000000
+[    2.568625] R10: 0000000000000000 R11: 0000000000000000 R12: ff191847c22c5f00
+[    2.568687] R13: 0000000000000000 R14: 0000000000000000 R15: 0000000000000000
+[    2.568791] FS:  000000001f7433c0(0000) GS:ff191848551d2000(0000) knlGS:0000000000000000
+[    2.568863] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.568915] CR2: ffffffffc03c80b0 CR3: 0000000002380000 CR4: 0000000000751ef0
+[    2.569005] PKRU: 55555554
+[    2.569090] Call Trace:
+[    2.569790]  <TASK>
+[    2.570029]  __x64_sys_close+0x2d/0x80
+[    2.570339]  do_syscall_64+0xa4/0x300
+[    2.570412]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[    2.570581] RIP: 0033:0x4ccde6
+[    2.570782] Code: 47 ba 04 00 00 00 48 c7 c0 e8 ff ff ff 64 89 10 48 c7 c2 ff ff ff ff c9 48 89 d0 c3 0f 1f 84 00 00 00 00 00 48 8b 45 10 0f 05 <48> 89 c2 48 3d 00 f0 ff ff 77 0f c9 48 89 d0 c3 66 2e 0f 1f 84 00
+[    2.570948] RSP: 002b:00007ffc374d92a0 EFLAGS: 00000202 ORIG_RAX: 0000000000000003
+[    2.571037] RAX: ffffffffffffffda RBX: 000000001f748360 RCX: 00000000004ccde6
+[    2.571101] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 000000000000000a
+[    2.571232] RBP: 00007ffc374d92b0 R08: 0000000000000000 R09: 0000000000000000
+[    2.571317] R10: 0000000000000000 R11: 0000000000000202 R12: 0000000000000000
+[    2.571383] R13: 0000000000000000 R14: 000000000000000a R15: 000000001f744f20
+[    2.571486]  </TASK>
+[    2.571561] Modules linked in: [last unloaded: ioctl_driver(O)]
+[    2.571792] CR2: ffffffffc03c80b0
+[    2.572049] ---[ end trace 0000000000000000 ]---
+[    2.572282] RIP: 0010:filp_flush+0x22/0xa0
+[    2.572413] Code: 90 90 90 90 90 90 90 90 48 ba ff ff ff ff ff ff ff bf 53 48 89 fb 48 83 ec 10 48 8b 87 b0 00 00 00 48 39 c2 72 4a 48 8b 47 08 <48> 8b 40 70 48 85 c0 74 0d 48 89 34 24 e8 dc 57 98 00 48 8b 34 24
+[    2.572794] RSP: 0018:ff584f0e80263ef8 EFLAGS: 00010282
+[    2.572912] RAX: ffffffffc03c8040 RBX: ff191847c1970a80 RCX: ff191847c11af1a8
+[    2.573036] RDX: bfffffffffffffff RSI: ff191847c11af180 RDI: ff191847c1970a80
+[    2.573289] RBP: ff584f0e80263f48 R08: ff191847c11af218 R09: 0000000000000000
+[    2.573384] R10: 0000000000000000 R11: 0000000000000000 R12: ff191847c22c5f00
+[    2.573442] R13: 0000000000000000 R14: 0000000000000000 R15: 0000000000000000
+[    2.573501] FS:  000000001f7433c0(0000) GS:ff191848551d2000(0000) knlGS:0000000000000000
+[    2.573567] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.573614] CR2: ffffffffc03c80b0 CR3: 0000000002380000 CR4: 0000000000751ef0
+[    2.573673] PKRU: 55555554
+[    2.573761] note: sh[106] exited with irqs disabled
+[    2.574833] BUG: unable to handle page fault for address: ffffffffc03c80b0
+[    2.575018] #PF: supervisor read access in kernel mode
+[    2.575120] #PF: error_code(0x0000) - not-present page
+[    2.575306] PGD 11a30067 P4D 11a31067 PUD 11a33067 PMD 248a067 PTE 0
+[    2.575532] Oops: Oops: 0000 [#2] SMP NOPTI
+[    2.575635] CPU: 1 UID: 0 PID: 106 Comm: sh Tainted: G      D    O        6.18.65 #1 PREEMPT(voluntary) 
+[    2.575896] Tainted: [D]=DIE, [O]=OOT_MODULE
+[    2.575998] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+[    2.576164] RIP: 0010:filp_flush+0x22/0xa0
+[    2.576292] Code: 90 90 90 90 90 90 90 90 48 ba ff ff ff ff ff ff ff bf 53 48 89 fb 48 83 ec 10 48 8b 87 b0 00 00 00 48 39 c2 72 4a 48 8b 47 08 <48> 8b 40 70 48 85 c0 74 0d 48 89 34 24 e8 dc 57 98 00 48 8b 34 24
+[    2.576602] RSP: 0018:ff584f0e80263e78 EFLAGS: 00010282
+[    2.576707] RAX: ffffffffc03c8040 RBX: ff191847c1970a80 RCX: e000000000000000
+[    2.576843] RDX: bfffffffffffffff RSI: ff191847c11af180 RDI: ff191847c1970a80
+[    2.576964] RBP: 0000000000000003 R08: ff191847c1970b40 R09: 000000000000792d
+[    2.577167] R10: 0000000000000000 R11: 000000000000055f R12: 0000000000000000
+[    2.577242] R13: 0000000000000001 R14: ff191847c11af180 R15: ff191847c11af1a8
+[    2.577308] FS:  0000000000000000(0000) GS:ff191848551d2000(0000) knlGS:0000000000000000
+[    2.577381] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.577433] CR2: ffffffffc03c80b0 CR3: 0000000011a2e000 CR4: 0000000000751ef0
+[    2.577497] PKRU: 55555554
+[    2.577529] Call Trace:
+[    2.577564]  <TASK>
+[    2.577589]  ? __fput_deferred+0x4a/0x120
+[    2.577646]  filp_close+0x12/0x30
+[    2.577686]  put_files_struct.part.0+0x7d/0xe0
+[    2.577737]  do_exit+0x29c/0xb00
+[    2.577780]  make_task_dead+0x84/0x90
+[    2.577822]  rewind_stack_and_make_dead+0x16/0x20
+[    2.577872] RIP: 0033:0x4ccde6
+[    2.577933] Code: Unable to access opcode bytes at 0x4ccdbc.
+[    2.578001] RSP: 002b:00007ffc374d92a0 EFLAGS: 00000202 ORIG_RAX: 0000000000000003
+[    2.578072] RAX: ffffffffffffffda RBX: 000000001f748360 RCX: 00000000004ccde6
+[    2.578136] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 000000000000000a
+[    2.578196] RBP: 00007ffc374d92b0 R08: 0000000000000000 R09: 0000000000000000
+[    2.578256] R10: 0000000000000000 R11: 0000000000000202 R12: 0000000000000000
+[    2.578315] R13: 0000000000000000 R14: 000000000000000a R15: 000000001f744f20
+[    2.578382]  </TASK>
+[    2.578406] Modules linked in: [last unloaded: ioctl_driver(O)]
+[    2.578469] CR2: ffffffffc03c80b0
+[    2.578503] ---[ end trace 0000000000000000 ]---
+[    2.578548] RIP: 0010:filp_flush+0x22/0xa0
+[    2.578591] Code: 90 90 90 90 90 90 90 90 48 ba ff ff ff ff ff ff ff bf 53 48 89 fb 48 83 ec 10 48 8b 87 b0 00 00 00 48 39 c2 72 4a 48 8b 47 08 <48> 8b 40 70 48 85 c0 74 0d 48 89 34 24 e8 dc 57 98 00 48 8b 34 24
+[    2.578738] RSP: 0018:ff584f0e80263ef8 EFLAGS: 00010282
+[    2.578784] RAX: ffffffffc03c8040 RBX: ff191847c1970a80 RCX: ff191847c11af1a8
+[    2.578857] RDX: bfffffffffffffff RSI: ff191847c11af180 RDI: ff191847c1970a80
+[    2.578918] RBP: ff584f0e80263f48 R08: ff191847c11af218 R09: 0000000000000000
+[    2.578975] R10: 0000000000000000 R11: 0000000000000000 R12: ff191847c22c5f00
+[    2.579030] R13: 0000000000000000 R14: 0000000000000000 R15: 0000000000000000
+[    2.579086] FS:  0000000000000000(0000) GS:ff191848551d2000(0000) knlGS:0000000000000000
+[    2.579150] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.579196] CR2: ffffffffc03c80b0 CR3: 0000000011a2e000 CR4: 0000000000751ef0
+[    2.579252] PKRU: 55555554
+[    2.579277] note: sh[106] exited with irqs disabled
+[    2.579441] Fixing recursive fault but reboot is needed!

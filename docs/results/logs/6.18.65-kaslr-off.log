@@ -1,0 +1,34 @@
+KL-START scenario=kaslr-off kernel=6.18.65
+KL: ok - 04-kaslr: the program exits 0 when KASLR is off
+    _stext at run time:  0xffffffff81000000 (/proc/kallsyms)
+    _stext at link time: 0xffffffff81000000 (/kl/System.map)
+    KASLR Offset: 0x0 (the kernel runs at its link address)
+KL: ok - 04-kaslr: the offset is 0 under nokaslr
+KL-EXPECT Kernel Offset: disabled
+[    2.476285] sysrq: Trigger a crash
+[    2.476589] Kernel panic - not syncing: sysrq triggered crash
+[    2.477062] CPU: 0 UID: 0 PID: 84 Comm: sh Not tainted 6.18.65 #1 PREEMPT(voluntary) 
+[    2.477268] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+[    2.477516] Call Trace:
+[    2.478108]  <TASK>
+[    2.478330]  dump_stack_lvl+0x4d/0x70
+[    2.478641]  vpanic+0xd1/0x2b2
+[    2.478679]  panic+0x66/0x66
+[    2.478712]  sysrq_handle_crash+0x15/0x20
+[    2.478782]  __handle_sysrq.cold+0x9b/0xde
+[    2.478830]  write_sysrq_trigger+0x54/0x80
+[    2.478869]  proc_reg_write+0x54/0xa0
+[    2.478906]  vfs_write+0xc9/0x480
+[    2.478944]  ksys_write+0x6e/0xe0
+[    2.478976]  do_syscall_64+0xa4/0x300
+[    2.479015]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[    2.479511] RIP: 0033:0x4ccde6
+[    2.480275] Code: 47 ba 04 00 00 00 48 c7 c0 e8 ff ff ff 64 89 10 48 c7 c2 ff ff ff ff c9 48 89 d0 c3 0f 1f 84 00 00 00 00 00 48 8b 45 10 0f 05 <48> 89 c2 48 3d 00 f0 ff ff 77 0f c9 48 89 d0 c3 66 2e 0f 1f 84 00
+[    2.480763] RSP: 002b:00007ffc25cdefd0 EFLAGS: 00000202 ORIG_RAX: 0000000000000001
+[    2.480986] RAX: ffffffffffffffda RBX: 0000000000000001 RCX: 00000000004ccde6
+[    2.481193] RDX: 0000000000000002 RSI: 000000004057ae70 RDI: 0000000000000001
+[    2.481290] RBP: 00007ffc25cdefe0 R08: 0000000000000000 R09: 0000000000000000
+[    2.481372] R10: 0000000000000000 R11: 0000000000000202 R12: 000000004057ae70
+[    2.481465] R13: 0000000000000002 R14: 0000000000000000 R15: 000000004057ae72
+[    2.481567]  </TASK>
+[    2.482455] Kernel Offset: disabled

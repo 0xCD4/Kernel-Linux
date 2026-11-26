@@ -1,0 +1,42 @@
+Building the sources as first published (commit b9fb20c) against the kernels of the lab.
+Paths of the build machine are shortened. Compiler: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0.
+
+===== linux-5.15.226
+--- Hello_world#1 in its published directory: make -C <kernel> M=$PWD modules
+fixdep: error opening file: <clone of b9fb20c>/Hello_world: No such file or directory
+make: *** [linux-5.15.226/Makefile:1925: <clone of b9fb20c>/Hello_world#1] Error 2
+--- ioctl_driver.c, copied to a directory without '#'
+<copy without '#'>/ioctl/ioctl_driver.c:60:42: error: macro ‘class_create’ requires 2 arguments, but only 1 given
+<copy without '#'>/ioctl/ioctl_driver.c:60:19: error: ‘class_create’ undeclared (first use in this function); did you mean ‘class_compat’?
+
+===== linux-6.1.193
+--- Hello_world#1 in its published directory: make -C <kernel> M=$PWD modules
+fixdep: error opening file: <clone of b9fb20c>/Hello_world: No such file or directory
+make: *** [linux-6.1.193/Makefile:2040: <clone of b9fb20c>/Hello_world#1] Error 2
+--- ioctl_driver.c, copied to a directory without '#'
+<copy without '#'>/ioctl/ioctl_driver.c:60:42: error: macro ‘class_create’ requires 2 arguments, but only 1 given
+<copy without '#'>/ioctl/ioctl_driver.c:60:19: error: ‘class_create’ undeclared (first use in this function); did you mean ‘class_compat’?
+
+===== linux-6.6.163
+--- Hello_world#1 in its published directory: make -C <kernel> M=$PWD modules
+  LD [M]  <clone of b9fb20c>/Hello_world#1/hello_world.ko
+--- ioctl_driver.c, copied to a directory without '#'
+  LD [M]  <copy without '#'>/ioctl/ioctl_driver.ko
+
+===== linux-6.12.119
+--- Hello_world#1 in its published directory: make -C <kernel> M=$PWD modules
+  LD [M]  <clone of b9fb20c>/Hello_world#1/hello_world.ko
+--- ioctl_driver.c, copied to a directory without '#'
+  LD [M]  <copy without '#'>/ioctl/ioctl_driver.ko
+
+===== linux-6.18.65
+--- Hello_world#1 in its published directory: make -C <kernel> M=$PWD modules
+  LD [M]  hello_world.ko
+--- ioctl_driver.c, copied to a directory without '#'
+  LD [M]  ioctl_driver.ko
+
+===== linux-7.3.6
+--- Hello_world#1 in its published directory: make -C <kernel> M=$PWD modules
+  LD [M]  hello_world.ko
+--- ioctl_driver.c, copied to a directory without '#'
+  LD [M]  ioctl_driver.ko
