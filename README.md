@@ -9,9 +9,9 @@
 
 # Kernel-Linux
 
-Six small steps into the Linux kernel, each with a test that boots a real kernel in QEMU.
+Eight small steps into the Linux kernel, each with a test that boots a real kernel in QEMU.
 
-The steps start with a module that prints one line and end with a data race that the kernel reports by itself. All six build and pass on six kernel releases from 5.15 to 7.3, and on the same releases built with KASAN, lockdep and KCSAN. Four scenarios end in a kernel panic on purpose, and the test checks what the kernel says while it goes down.
+The steps start with a module that prints one line. Later ones make the kernel report a data race by itself, send one request through three struct layouts from a 32-bit and a 64-bit program, and measure where KASLR put the kernel in 32 boots. All eight build and pass on six kernel releases from 5.15 to 7.3, and on the same releases built with KASAN, lockdep and KCSAN. Four scenarios end in a kernel panic on purpose, and the test checks what the kernel says while it goes down.
 
 ## The steps
 
@@ -23,6 +23,8 @@ The steps start with a module that prints one line and end with a data race that
 | [04-kaslr](04-kaslr) | A program that prints how far KASLR moved the kernel | The number equals the one the kernel prints in a panic, and a table shows who may read kernel addresses |
 | [05-lifetime](05-lifetime) | A module that owns an open file and a timer | What the kernel does when `rmmod` leaves a pointer into the module behind |
 | [06-race](06-race) | A counter that two CPUs update | Exact with a mutex. Without it additions are lost and KCSAN names the two racing lines |
+| [07-abi](07-abi) | A device that takes one request in three struct layouts | Which layouts a 32-bit program can use, with and without a compat handler that converts them |
+| [08-layout](08-layout) | A module that shows where three memory areas start | Without KASLR every address is the documented one. With it, the spread of five addresses over 32 boots |
 
 ## Run it
 
@@ -41,22 +43,22 @@ linux-6.18.65, QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3), acc
 scenario default
   ok - 01-hello: insmod succeeds
   ok - 01-hello: the kernel log has the greeting
-  [67 more checks]
+  [88 more checks]
   ok - host: the guest booted and started the tests
   ok - host: the guest ran to the end and powered off
   ok - host: the kernel log has no bug report
 
 scenario kaslr-on
-  ok - host: the log then says "Kernel Offset: 0x18000000 from 0xffffffff81000000"
+  ok - host: the log then says "Kernel Offset: 0xb800000 from 0xffffffff81000000"
   ok - host: the guest booted and started the tests
   ok - host: the kernel panicked before the guest finished, as this scenario intends
 
-  [six more scenarios]
+  [seven more scenarios]
 
-linux-6.18.65: 238 passed, 0 failed
+linux-6.18.65: 309 passed, 0 failed
 ```
 
-`make matrix` does both for every release in [lab/versions](lab/versions). Sources, kernels, guests and logs stay under `.cache/`.
+`make matrix` does both for every release in [lab/versions](lab/versions). `make survey KERNEL=6.18.65` boots that kernel 32 times for step 8. Sources, kernels, guests and logs stay under `.cache/`.
 
 Two more kernel flavours let the kernel check the modules while the tests run. Once they are built, `make test` runs their scenarios as well.
 
@@ -75,6 +77,8 @@ A scenario that should finish fails if the guest does not power off, and it also
 
 A scenario that should crash prints `KL-EXPECT <text>` before it pulls the trigger. The host then requires that text further down in the log, and requires the panic.
 
+One report is listed in the output instead of counted. Linux 5.15 reads a field of a mutex owner without marking the read, in `mutex_spin_on_owner()`, and KCSAN reports that now and then when two CPUs want the same lock. From 6.1 on the read is marked [9].
+
 ## Notes on each step
 
 ### 01-hello
@@ -88,7 +92,7 @@ A scenario that should crash prints `KL-EXPECT <text>` before it pulls the trigg
 `read()` and `write()` share a buffer and a length, and two CPUs can be inside them at once. `hammer.c` runs a writer and a reader on two CPUs for two seconds. With the mutex in place no read returned a half written line.
 
 ```text
-    hammer: 1127909 reads, 0 torn
+    hammer: 1263622 reads, 0 torn
 ```
 
 ### 03-ioctl
@@ -113,11 +117,11 @@ The kernel image is linked for one address and moved by a random offset at boot.
 The kernel prints the same offset itself when it panics [7]. The scenario `kaslr-on` reads the offset, forces a panic with `echo c > /proc/sysrq-trigger`, and the host compares the two. `kaslr-off` boots with `nokaslr` and expects 0 from the program and `Kernel Offset: disabled` from the kernel.
 
 ```text
-    _stext at run time:  0xffffffff99000000 (/proc/kallsyms)
+    _stext at run time:  0xffffffff8c800000 (/proc/kallsyms)
     _stext at link time: 0xffffffff81000000 (/kl/System.map)
-    KASLR Offset: 0x18000000
-KL-EXPECT Kernel Offset: 0x18000000 from 0xffffffff81000000
-[    2.607753] Kernel Offset: 0x18000000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+    KASLR Offset: 0xb800000
+KL-EXPECT Kernel Offset: 0xb800000 from 0xffffffff81000000
+[    2.403501] Kernel Offset: 0xb800000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
 ```
 
 Whether a process sees real addresses in `/proc/kallsyms` depends on two settings. The test goes through seven combinations as root and as an unprivileged user.
@@ -140,18 +144,18 @@ With `kptr_restrict` at 0 an unprivileged user gets the real addresses as soon a
 With `keep_owner=0` the `file_operations` have no `.owner`. An open file takes its reference on the module through that field [8]. Without it the file does not count as a user, `rmmod` succeeds, and the file keeps pointing at freed memory. The picture at the top is that scenario. Its log continues like this.
 
 ```text
-[    2.626460] Modules linked in: [last unloaded: lifetime(O)]
-[    2.630054] Kernel panic - not syncing: Fatal exception
+[    2.370197] Modules linked in: [last unloaded: lifetime(O)]
+[    2.373026] Kernel panic - not syncing: Fatal exception
 ```
 
 With `stop_timer=0` the exit function does not stop the timer. The timer stays queued, and its `timer_list` lived in the module's data. A tenth of a second after `rmmod` the kernel comes to that timer and faults while writing to the freed structure.
 
 ```text
-[    3.635114] BUG: unable to handle page fault for address: ffffffffc03be1c8
-[    3.635793] #PF: supervisor write access in kernel mode
-[    3.638459] RIP: 0010:__run_timers+0xd5/0x280
-[    3.644461] Modules linked in: [last unloaded: lifetime(O)]
-[    3.648077] Kernel panic - not syncing: Fatal exception in interrupt
+[    3.369310] BUG: unable to handle page fault for address: ffffffffc03231c8
+[    3.369560] #PF: supervisor write access in kernel mode
+[    3.371127] RIP: 0010:__run_timers+0xd5/0x280
+[    3.375838] Modules linked in: [last unloaded: lifetime(O)]
+[    3.377433] Kernel panic - not syncing: Fatal exception in interrupt
 ```
 
 With both switches at their default the test opens the device, watches the reference count go from 0 to 1, sees `rmmod` refused, closes the file and removes the module.
@@ -174,8 +178,58 @@ The scenario `race` loads the module with `locked=0` on a KCSAN kernel.
 KCSAN reports the two accesses with their call stacks [5]. The count that the test prints afterwards is short of the expected one.
 
 ```text
-    without the mutex: counted 1679051 of 2097152, 418101 additions lost
+    without the mutex: counted 1677783 of 2097152, 419369 additions lost
 ```
+
+### 07-abi
+
+The struct that an ioctl takes is part of the interface. A 32-bit program and a 64-bit kernel must agree on its size and on where each member sits, and `_IOW()` builds the size into the command number. `/dev/abi` fills a buffer, and three commands ask for that with three structs [2].
+
+`abi_call.c` is one source file built twice, as `abi64` and as `abi32`. Each prints the size it finds for every struct, the command number that follows, and what the driver answered.
+
+```text
+    abi64: native size 16 command 0x40106b01 result 0 filled
+    abi64: padded size 16 command 0x40106b02 result 0 filled
+    abi64: fixed size 16 command 0x40106b03 result 0 filled
+    abi32: native size 8 command 0x40086b01 result 0 filled
+    abi32: padded size 12 command 0x400c6b02 result 0 filled
+    abi32: fixed size 16 command 0x40106b03 result 0 filled
+    abi32, translate=0: native size 8 command 0x40086b01 result -25 untouched
+    abi32, translate=0: padded size 12 command 0x400c6b02 result -25 untouched
+    abi32, translate=0: fixed size 16 command 0x40106b03 result 0 filled
+```
+
+A pointer and a `long` are 16 bytes for one program and 8 for the other. A `__u32` before a `__u64` is 16 and 12, because i386 aligns 64-bit members to four bytes. Only the struct with every member on its natural boundary is the same for both. With `translate=1` the driver's compat handler knows the two 32-bit layouts and converts them. With `translate=0` it only widens the pointer, which is all `compat_ptr_ioctl()` does. The driver then does not know the two command numbers that the 32-bit program computed, and answers `ENOTTY` (-25).
+
+### 08-layout
+
+KASLR on x86-64 moves more than the kernel image. The direct mapping of physical memory, the vmalloc area and the page array each start at their own random address [11], and the first module is loaded a random number of pages into the module area [12]. `layout.ko` shows the three area starts in a file that only root can read.
+
+Booted with `nokaslr`, all five addresses must be the ones the kernel documents for the paging mode in use [10]. `make survey` then boots the same kernel 32 times with KASLR. This is the table for 6.18.65.
+
+```text
+where each area started in 32 boots
+area        with nokaslr      lowest            highest           different apart by multiples of
+text        ffffffff81000000  ffffffff82c00000  ffffffffb9200000  32        0x200000
+module      ffffffffc0000000  ffffffffc0200000  ffffffffc0400000  2         0x200000
+direct_map  ff11000000000000  ff11f0f2c0000000  ff4fcc5080000000  32        0x40000000
+vmalloc     ffa0000000000000  ff18740380000000  ff8779b940000000  32        0x40000000
+vmemmap     ffd4000000000000  ff52da5500000000  fff0ed5040000000  32        0x40000000
+```
+
+The image moved in steps of 2 MiB and the three memory areas in steps of 1 GiB. The first module started at one of two addresses. The 6.18 source rounds the block it takes module text from up to 2 MiB [12]. The same survey on 6.6.163 gives the module 32 different addresses, 4 KiB apart.
+
+```text
+where each area started in 32 boots
+area        with nokaslr      lowest            highest           different apart by multiples of
+text        ffffffff81000000  ffffffff83600000  ffffffffbba00000  31        0x200000
+module      ffffffffc0000000  ffffffffc0006000  ffffffffc03f6000  32        0x1000
+direct_map  ff11000000000000  ff12763f00000000  ff4f266140000000  32        0x40000000
+vmalloc     ffa0000000000000  ff296df500000000  ff84af4440000000  32        0x40000000
+vmemmap     ffd4000000000000  ff5ccb1080000000  fffdff1380000000  32        0x40000000
+```
+
+On the KASAN kernels the three memory areas sit at their documented addresses even with KASLR on, and only the image and the module move. The kernel switches that part of the randomisation off when it is built with KASAN [11].
 
 ## What the first version got wrong
 
@@ -200,32 +254,34 @@ Passed checks per boot. Every kernel was built from the kernel.org tarball by `l
 
 | Scenario | Kernel | 5.15.226 | 6.1.193 | 6.6.163 | 6.12.119 | 6.18.65 | 7.3.6 |
 |---|---|---|---|---|---|---|---|
-| `default` | plain | 72 of 72 | 72 of 72 | 72 of 72 | 72 of 72 | 72 of 72 | 72 of 72 |
+| `default` | plain | 93 of 93 | 93 of 93 | 93 of 93 | 93 of 93 | 93 of 93 | 93 of 93 |
 | `kaslr-on` | plain | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
 | `kaslr-off` | plain | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
 | `stale-file` | plain | 6 of 6 | 6 of 6 | 6 of 6 | 6 of 6 | 6 of 6 | 6 of 6 |
 | `stale-timer` | plain | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 |
-| `default` | debug | 72 of 72 | 72 of 72 | 72 of 72 | 72 of 72 | 72 of 72 | 72 of 72 |
-| `default` | kcsan | 72 of 72 | 72 of 72 | 72 of 72 | 72 of 72 | 72 of 72 | 72 of 72 |
+| `layout-off` | plain | 8 of 8 | 8 of 8 | 8 of 8 | 8 of 8 | 8 of 8 | 8 of 8 |
+| `default` | debug | 93 of 93 | 93 of 93 | 93 of 93 | 93 of 93 | 93 of 93 | 93 of 93 |
+| `default` | kcsan | 93 of 93 | 93 of 93 | 93 of 93 | 93 of 93 | 93 of 93 | 93 of 93 |
 | `race` | kcsan | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 |
-| All | | 238 of 238 | 238 of 238 | 238 of 238 | 238 of 238 | 238 of 238 | 238 of 238 |
+| All | | 309 of 309 | 309 of 309 | 309 of 309 | 309 of 309 | 309 of 309 | 309 of 309 |
 
-The summaries are in [docs/results](docs/results), one file per release. The serial logs of the 6.18.65 run are in [docs/results/logs](docs/results/logs). Each log starts at the first line the tests print, and the boot messages before it are left out.
+The summaries are in [docs/results](docs/results), one file per release. The serial logs of the 6.18.65 run are in [docs/results/logs](docs/results/logs). Each log starts at the first line the tests print, and the boot messages before it are left out. The two survey outputs are there as well. The pictures were taken in boots of their own, so their addresses and time stamps differ from those in the logs.
 
 ## What was tested and what was not
 
-Every scenario in `lab/scenarios` ran on the six releases above, on kernels built from the kernel.org tarballs with gcc 15.2.0, in QEMU 10.2.1 with software emulation (TCG) and two virtual CPUs. The host was Ubuntu 26.04 under WSL2. The steps compile without warnings on all six, and sparse reports nothing for the modules on 6.18.65.
+Every scenario in `lab/scenarios` ran on the six releases above, on kernels built from the kernel.org tarballs with gcc 15.2.0, in QEMU 10.2.1 with software emulation (TCG) and two virtual CPUs. The host was Ubuntu 26.04 under WSL2. The steps compile without warnings on all six, and sparse reports nothing for the modules on 6.18.65. The survey of step 8 ran on 6.18.65 and on 6.6.163, 32 boots each.
 
 KVM, real hardware, a distribution kernel with its own headers, clang, a 32-bit kernel, module signing with Secure Boot, and releases older than 5.15 were not tested. `make modules` was only run with `KDIR` pointing at a kernel built by the lab. On arm64 `kernel_address` needs a `System.map`, and that path was read but never run. The tarballs were compared with kernel.org's SHA-256 list. The PGP signature on that list was not checked. The tools came from Ubuntu packages unpacked into a home directory, so the package list above was not installed with `apt` as written.
 
 ## Project layout
 
 ```text
-01-hello to 06-race  one directory per step with its source, Makefile and test.sh
+01-hello to 08-layout one directory per step with its source, Makefile and test.sh
 lab/kernel.sh        fetch, check and build one kernel release
 lab/guest.sh         build the steps against it and pack the initramfs
 lab/run.sh           boot QEMU per scenario and judge the serial log
 lab/scenarios        the list of boots
+lab/survey.sh        boot one kernel many times and tabulate five addresses
 lab/guest/           init and test helpers that run inside the guest
 lab/*.config         kernel configuration fragments (lab, debug, kcsan, screen)
 docs/results/        summaries and logs of the published runs
@@ -237,13 +293,17 @@ docs/img/            the pictures above; docs/SOURCES.md says where each one com
 The file names refer to the Linux 6.18.65 source tree.
 
 1. `Documentation/admin-guide/tainted-kernels.rst`, the table of taint flags.
-2. `Documentation/driver-api/ioctl.rst`, sections on command number definitions and on 32-bit compat mode.
+2. `Documentation/driver-api/ioctl.rst`, sections on command number definitions, on 32-bit compat mode and on structure layout.
 3. `kernel/ksyms_common.c`, function `kallsyms_show_value()`.
 4. `Documentation/admin-guide/sysctl/kernel.rst`, entries `kptr_restrict` and `perf_event_paranoid`.
 5. `Documentation/dev-tools/kcsan.rst`.
 6. `Documentation/kbuild/modules.rst`, building external modules.
 7. `arch/x86/kernel/setup.c`, function `dump_kernel_offset()`, which prints the `Kernel Offset` line.
 8. `fs/char_dev.c`, function `chrdev_open()`, and the `fops_get()` macro in `include/linux/fs.h`, where an open takes its reference on `.owner`.
+9. `kernel/locking/mutex.c` of Linux 5.15.226, line 364, and `owner_on_cpu()` in `include/linux/sched.h` of Linux 6.1.193.
+10. `Documentation/arch/x86/x86_64/mm.rst`, the memory map for 4-level and for 5-level page tables. The module area of a kernel with KASLR is `MODULES_VADDR` to `MODULES_END` in `arch/x86/include/asm/pgtable_64_types.h`.
+11. `arch/x86/mm/kaslr.c`, function `kernel_randomize_memory()`, and `kaslr_memory_enabled()` in `arch/x86/include/asm/setup.h`.
+12. `execmem_arch_setup()` in `arch/x86/mm/init.c` and `mm/execmem.c`. In Linux 5.15.226 and 6.6.163 the same offset is `get_module_load_offset()` in `arch/x86/kernel/module.c`.
 
 ## Author
 
