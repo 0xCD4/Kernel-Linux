@@ -14,5 +14,7 @@
 default         all           -        done    -
 kaslr-on        04-kaslr      -        panic   -
 kaslr-off       04-kaslr      -        panic   nokaslr
+stale-file      05-lifetime   -        panic   oops=panic
+stale-timer     05-lifetime   -        panic   -
 default         all           debug    done    -
 default         all           kcsan    done    -
