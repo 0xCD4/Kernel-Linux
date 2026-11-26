@@ -1,8 +1,20 @@
-# Compiled files
+# Kernel build products
 *.o
-kernel_address
+*.ko
+*.mod
+*.mod.c
+*.cmd
+.tmp_versions/
+Module.symvers
+modules.order
 
-# OS specific
+# Programs built from the steps
+03-ioctl/test_ioctl
+03-ioctl/ioctl32
+04-kaslr/kernel_address
+
+# Kernels, guests and logs of the lab
+.cache/
+
 .DS_Store
 .vscode/
-~/

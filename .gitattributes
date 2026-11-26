@@ -1,0 +1,3 @@
+# The scripts and Makefiles run inside Linux and must keep LF line endings on every checkout.
+* text=auto eol=lf
+*.png binary
