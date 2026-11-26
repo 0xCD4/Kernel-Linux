@@ -39,7 +39,8 @@ static int device_open(struct inode *inode, struct file *filp)
 	return 0;
 }
 
-static ssize_t device_write(struct file *filp, const char __user *buffer, size_t length, loff_t *offset)
+static ssize_t device_write(struct file *filp, const char __user *buffer, size_t length,
+			    loff_t *offset)
 {
 	ssize_t ret;
 

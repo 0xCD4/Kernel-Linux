@@ -9,6 +9,7 @@ Module.symvers
 modules.order
 
 # Programs built from the steps
+02-chardev/hammer
 03-ioctl/test_ioctl
 03-ioctl/ioctl32
 04-kaslr/kernel_address

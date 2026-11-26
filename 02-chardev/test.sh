@@ -34,24 +34,11 @@ is "$(wc -c < $DEV)" "100" "the device holds exactly its 100 bytes after a 150 b
 check "the bytes that did not fit are refused with ENOSPC" [ "${ERR%No space left on device}" != "$ERR" ]
 is "$(tr -d A < $DEV | wc -c)" "0" "all 100 kept bytes are the ones that were written"
 
-# Two writers and one reader at the same time, on two CPUs. The content must always be one
-# writer's complete line.
-printf '' > $DEV
-(i=0; while [ $i -lt 300 ]; do printf 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' > $DEV; i=$((i + 1)); done) &
-W1=$!
-(i=0; while [ $i -lt 300 ]; do printf 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB' > $DEV; i=$((i + 1)); done) &
-W2=$!
-BAD=0
-i=0
-while [ $i -lt 300 ]; do
-	case $(cat $DEV) in
-	'' | AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA | BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB) ;;
-	*) BAD=$((BAD + 1)) ;;
-	esac
-	i=$((i + 1))
-done
-wait $W1 $W2
-is "$BAD" "0" "300 reads during 600 concurrent writes never saw a mixed or partial line"
+# A writer and a reader on two CPUs for two seconds. No read may return a half written line.
+OUT=$(./hammer $DEV 2)
+RC=$?
+echo "    hammer: $OUT"
+is "$RC" 0 "no read saw a half written line while another CPU was writing"
 
 # The module must stay while a process has the device open.
 (
