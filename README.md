@@ -35,7 +35,7 @@ make kernel KERNEL=6.18.65   # fetch from kernel.org, compare the SHA-256, build
 make test KERNEL=6.18.65     # build the steps against it, boot QEMU, run every scenario
 ```
 
-One kernel build took between two and four minutes on a 22 thread machine. A test run prints one line per check and ends with a count.
+One kernel build took between two and four minutes on a 22 thread machine. A test run prints one line per check and ends with a count. After these two commands the count is 119, and three scenarios that need another kernel flavour are listed as `NOT RUN` with the command that builds it. The run below had all three flavours built, and the two extra ones are described after it.
 
 ```text
 linux-6.18.65, QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3), accel=tcg, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
