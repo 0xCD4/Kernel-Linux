@@ -309,12 +309,15 @@ The file names refer to the Linux 6.18.65 source tree.
 10. `Documentation/arch/x86/x86_64/mm.rst`, the memory map for 4-level and for 5-level page tables. The module area of a kernel with KASLR is `MODULES_VADDR` to `MODULES_END` in `arch/x86/include/asm/pgtable_64_types.h`.
 11. `arch/x86/mm/kaslr.c`, function `kernel_randomize_memory()`, and `kaslr_memory_enabled()` in `arch/x86/include/asm/setup.h`.
 12. `execmem_arch_setup()` in `arch/x86/mm/init.c` and `mm/execmem.c`. In Linux 5.15.226 and 6.6.163 the same offset is `get_module_load_offset()` in `arch/x86/kernel/module.c`.
+13. `Documentation/process/license-rules.rst`, the paragraph on user space API headers, and `LICENSES/exceptions/Linux-syscall-note`, which `LICENSES/Linux-syscall-note.txt` copies unchanged.
 
 ## License
 
 Kernel-Linux, Copyright (c) 2024-2026 Ahmet Göker, comes under two licences, because part of it is loaded into the Linux kernel.
 
 The kernel modules are licensed under the GNU General Public License, version 2. These are the seven source files that carry `MODULE_LICENSE("GPL")`, one in each step directory except `04-kaslr`, and the two headers they share with their callers, `03-ioctl/ioctl_driver.h` and `07-abi/abi.h`. The kernel links a module against many of its functions only when the module declares a GPL-compatible licence. Step 3 uses four such functions, and on a kernel with lockdep every module that takes a mutex uses one more. The text is in `LICENSES/GPL-2.0.txt`.
+
+The two headers also carry `Linux-syscall-note`, the exception the kernel puts on its own user space headers so that programs under another licence may include them [13]. That is why the callers `test_ioctl.c`, `ioctl32.c` and `abi_call.c` can include them and stay under CC BY-NC 4.0. Its text is in `LICENSES/Linux-syscall-note.txt`.
 
 Everything else is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0). That covers this README, the documents, pictures and results under `docs/`, the lab scripts, the test scripts and the user space programs. The full text is in `LICENSE`.
 
